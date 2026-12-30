@@ -1,0 +1,93 @@
+/*! LLM Contribution Disclosure 0.1.0 | MIT | https://github.com/XyraSinclair/llm-contribution-disclosure */
+/* Mark only what the model made. The text credit is the record; the lines are a cue. */
+:where([data-origin="ai"]) {
+  --llm-spacing: 6px;
+  --llm-line: color-mix(in srgb, currentColor var(--llm-strength, 6.5%), transparent);
+  --llm-hatch: repeating-linear-gradient(135deg,
+    transparent 0, var(--llm-line) .7px 1px, transparent 1.7px var(--llm-spacing));
+  background-image: var(--llm-hatch);
+}
+
+/* Missing fields never thin the lines. CSS cannot verify a review. */
+:where([data-origin="ai"][data-review="read"]) { --llm-spacing: 12px; }
+:where([data-origin="ai"][data-review="endorsed"]) { --llm-spacing: 24px; }
+:where([data-origin="ai"][data-review]:is(
+  :not([data-review-by]), :not([data-review-on]), :not([data-review-sha256]),
+  [data-review-by=""], [data-review-on=""], [data-review-sha256=""],
+  [data-review-sha256="0000000000000000000000000000000000000000000000000000000000000000"]
+)) { --llm-spacing: 6px; }
+
+/* Siblings need no reset. An island inside a marked block needs opaque paper. */
+:where([data-origin="ai"] :is([data-origin="source"], [data-origin="human"])) {
+  background-color: var(--llm-paper, Canvas);
+  color: var(--llm-ink, CanvasText);
+}
+
+:where([data-llm-disclosure]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .45em .85em;
+  margin-block-start: 1.5rem;
+  font: 400 .8125rem/1.5 system-ui, sans-serif;
+  color: inherit;
+  text-align: start;
+  break-inside: avoid;
+}
+:where([data-llm-disclosure] > :first-child) {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  padding: .12em .55em;
+  border: 1px solid;
+  border-color: color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: .35em;
+  color: inherit;
+  font-weight: 550;
+  text-decoration: none;
+}
+:where([data-llm-disclosure] > :first-child)::before {
+  content: "";
+  flex: none;
+  width: 1.4em;
+  height: .9em;
+  background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px, transparent 3px 4px);
+}
+:where([data-llm-disclosure] > a:is(:hover, :focus-visible)) {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+}
+:where([data-llm-disclosure] > :nth-child(2)) { flex: 1 1 25ch; }
+
+:where([data-llm-pattern="off"] [data-origin="ai"], [data-origin="ai"][data-llm-pattern="off"]) {
+  --llm-hatch: none;
+}
+@media print, (forced-colors: active), (prefers-contrast: more) {
+  :where([data-origin="ai"]) {
+    --llm-hatch: none;
+    border-inline-start: 2px solid currentColor;
+    padding-inline-start: .6em;
+  }
+  :where([data-llm-disclosure] > :first-child)::before { display: none; }
+}
+
+/*! MIT License
+Copyright (c) 2026 LLM Contribution Disclosure contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE. */

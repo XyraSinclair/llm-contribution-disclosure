@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>LLM Contribution Disclosure</title>
+  <meta name="description" content="A small HTML and CSS convention for showing which parts of a page a language model made and who reviewed them.">
+  <link rel="stylesheet" href="llm-disclosure.css">
+  <style>
+    * { box-sizing: border-box; }
+    :root { color-scheme: light dark; font: 100%/1.55 system-ui, sans-serif; }
+    body { margin: 0 auto; padding: 0 6% 3rem; max-width: 70rem; background: light-dark(#faf9f6, #191b1d); color: light-dark(#202423, #eeefef); }
+    h1, h2, p, blockquote, figure, fieldset { margin: 0; }
+    h1, blockquote, .note p { font-family: Georgia, serif; font-weight: 400; line-height: 1.2; text-wrap: pretty; }
+    a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    a:focus-visible, input:focus-visible { outline: 2px solid; outline-offset: 4px; }
+    header, nav, .selector { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem 1rem; flex-wrap: wrap; }
+    header { padding: 1.4rem 0; border-bottom: 1px solid #8887; font-size: .85rem; }
+    h1 { margin-bottom: .8rem; font-size: clamp(2.25rem, 5.4vw, 4.2rem); letter-spacing: -.04em; line-height: 1.05; }
+    h2 { font-size: 1rem; font-weight: 600; }
+    .intro { padding: clamp(1.5rem, 5vw, 3.4rem) 0; }
+    .intro p { font-size: 1.14rem; max-width: 56ch; text-wrap: pretty; }
+    .selector { margin-bottom: .65rem; }
+    fieldset { display: flex; flex-wrap: wrap; gap: .25em 1em; min-width: 0; border: none; padding: 0; font-size: .875rem; }
+    label { cursor: pointer; display: inline-flex; align-items: center; gap: .35em; padding: .25rem 0; }
+    input { accent-color: currentColor; margin: 0; }
+    .page { --pad: clamp(1rem, 4vw, 2.25rem); padding: var(--pad); border: 1px solid #8887; border-radius: .55rem; color: light-dark(#202322, #edf0f3); background: light-dark(white, #24282b); }
+    figure:has(#cream:checked) .page { background: #fff1cf; color: #483419; }
+    figure:has(#night:checked) .page { background: #15283d; color: #e3f1ff; }
+    blockquote { font-size: clamp(1.85rem, 4vw, 2.65rem); margin-bottom: .25rem; }
+    cite, small { font-size: .88rem; font-style: normal; }
+    .note { margin-top: 1.6rem; padding: 1.15rem 1.35rem; }
+    .note p { margin-top: .4rem; font-size: clamp(1.25rem, 3vw, 1.6rem); line-height: 1.35; }
+    .key { padding-block: 2rem; }
+    .key > p { max-width: 66ch; margin: .35em 0 1.1rem; }
+    .samples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; list-style: none; padding: 0; font-size: .9rem; }
+    .samples li::before { content: ""; display: block; height: 3.5rem; border: 1px solid #8887; margin-bottom: .5rem; background: repeating-linear-gradient(135deg, transparent 0, color-mix(in srgb, currentColor 12%, transparent) .7px 1px, transparent 1.7px var(--gap)) light-dark(#faf9f6, #191b1d); }
+    .samples strong { display: block; font-weight: 600; }
+    .end { border-top: 1px solid #8887; padding-top: 1.2rem; font-size: .9rem; }
+    @media (width < 38rem) {
+      .samples { grid-template-columns: 1fr; }
+      .samples li { display: grid; grid-template-columns: 28% 1fr; column-gap: 1em; }
+      .samples li::before { grid-row: span 2; margin-bottom: 0; height: 100%; min-height: 3rem; }
+    }
+    @media print, (forced-colors: active), (prefers-contrast: more) { .samples li::before, fieldset { display: none; } .samples li { display: block; } }
+  </style>
+</head>
+<body>
+  <header>
+    <span data-llm-credit>AI built this demo and wrote the commentary. No human review recorded.</span>
+    <nav aria-label="Project">
+      <a href="template.html">Starter page</a>
+      <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">GitHub</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" data-origin="ai">
+      <h1>LLM Contribution Disclosure</h1>
+      <p>Stripe the parts a language model made. Leave the original words clear. A short credit tells readers what happened, even without the stripes.</p>
+    </section>
+
+    <figure>
+      <div class="selector" data-origin="ai">
+        <h2>Melville’s words and an AI reading</h2>
+        <fieldset aria-label="Example background">
+          <label><input name="paper" type="radio" checked> System</label>
+          <label><input name="paper" type="radio" id="cream"> Cream</label>
+          <label><input name="paper" type="radio" id="night"> Night</label>
+        </fieldset>
+      </div>
+      <div class="page">
+        <blockquote data-origin="source">Call me Ishmael.</blockquote>
+        <cite>Herman Melville, <a href="https://www.gutenberg.org/ebooks/2701">Moby-Dick</a>, chapter 1 (1851)</cite>
+        <section class="note" data-origin="ai">
+          <small data-llm-credit>AI interpretation · No human review recorded</small>
+          <p>He tells us what to call him. He never quite says it’s his name.</p>
+        </section>
+        <footer data-llm-disclosure>
+          <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">LLM disclosure</a>
+          <span>Stripes mark work by a language model. Wider gaps mean a person read or endorsed it.</span>
+        </footer>
+      </div>
+    </figure>
+
+    <section class="key" data-origin="ai">
+      <h2>How to read the spacing</h2>
+      <p>The samples use darker lines to show the three spacings. A wider gap records what a person did on that version. It doesn’t tell you whether the text is true.</p>
+      <ul class="samples">
+        <li style="--gap: 6px"><strong>No review recorded</strong>The default for model output.</li>
+        <li style="--gap: 12px"><strong>Read</strong>A named person read it all.</li>
+        <li style="--gap: 24px"><strong>Endorsed</strong>They stand behind this version.</li>
+      </ul>
+    </section>
+    <nav class="end" aria-label="Adopt the protocol">
+      <a href="llm-disclosure.css" download>Download the CSS</a>
+      <a href="template.html" download>Download starter HTML</a>
+      <a href="https://github.com/XyraSinclair/llm-contribution-disclosure#protocol">Read the protocol</a>
+    </nav>
+  </main>
+</body>
+</html>
