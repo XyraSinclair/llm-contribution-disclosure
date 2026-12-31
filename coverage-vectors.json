@@ -1,0 +1,23 @@
+[
+  {"total": 1, "read": 0, "endorsed": 0, "gap": 6},
+  {"total": 1, "read": 1, "endorsed": 0, "gap": 12},
+  {"total": 1, "read": 1, "endorsed": 1, "gap": 24},
+  {"total": 7, "read": 3, "endorsed": 0, "gap": 7.636363636},
+  {"total": 8, "read": 4, "endorsed": 0, "gap": 8},
+  {"total": 10, "read": 7, "endorsed": 2, "gap": 10},
+  {"total": 997, "read": 601, "endorsed": 91, "gap": 8.878664193},
+  {"total": 3, "read": 2, "endorsed": 1, "gap": 10.285714286},
+  {"total": 8, "read": 8, "endorsed": 4, "gap": 16},
+  {"total": 4, "read": 3, "endorsed": 2, "gap": 12},
+  {"total": 100, "read": 100, "endorsed": 99, "gap": 23.762376238},
+  {"total": 1000000000, "read": 1000000000, "endorsed": 999999999, "gap": 23.999999976},
+  {"total": 0, "read": 0, "endorsed": 0, "gap": null},
+  {"total": 2, "read": 3, "endorsed": 0, "gap": null},
+  {"total": 9, "read": 6, "endorsed": 7, "gap": null},
+  {"total": 9, "read": -1, "endorsed": 0, "gap": null},
+  {"total": 9, "read": 1, "endorsed": -1, "gap": null},
+  {"total": 2.5, "read": 1, "endorsed": 0, "gap": null},
+  {"total": 1000000001, "read": 2, "endorsed": 0, "gap": null},
+  {"total": 4, "read": true, "endorsed": 0, "gap": null},
+  {"total": 4, "read": "2", "endorsed": 0, "gap": null}
+]

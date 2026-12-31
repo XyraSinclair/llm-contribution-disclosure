@@ -1,6 +1,13 @@
-/*! LLM Contribution Disclosure 0.1.1 | MIT | https://github.com/XyraSinclair/llm-contribution-disclosure */
+/*! LLM Contribution Disclosure 0.2.0 | MIT | https://github.com/XyraSinclair/llm-contribution-disclosure */
+/* Cache only. The review counts, not this length, are the interoperable record. */
+@property --llm-review-gap {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 6px;
+}
 /* Mark only what the model made. The text credit is the record; the lines are a cue. */
 :where([data-origin="ai"]) {
+  --llm-review-gap: 6px;
   --llm-spacing: 6px;
   --llm-line: color-mix(in srgb, currentColor var(--llm-strength, var(--llm-default-strength, 6.5%)), transparent);
   --llm-hatch: repeating-linear-gradient(135deg,
@@ -12,9 +19,16 @@
   :where([data-origin="ai"]:hover) { --llm-default-strength: 8%; }
 }
 
-/* Missing fields never thin the lines. CSS cannot verify a review. */
+/* The publisher validates the record before rendering. Omit any required
+   attribute or strip the cached length and the draft keeps its dense mark. */
 :where([data-origin="ai"][data-review="read"]) { --llm-spacing: 12px; }
 :where([data-origin="ai"][data-review="endorsed"]) { --llm-spacing: 24px; }
+:where([data-origin="ai"][data-review="coverage"][data-review-unit][data-review-total][data-review-read][data-review-endorsed]:not(
+  [data-review-unit=""], [data-review-total=""], [data-review-total="0"],
+  [data-review-read=""], [data-review-read="0"], [data-review-endorsed=""]
+)) {
+  --llm-spacing: clamp(6px, var(--llm-review-gap), 24px);
+}
 :where([data-origin="ai"][data-review]:is(
   :not([data-review-by]), :not([data-review-on]), :not([data-review-sha256]),
   [data-review-by=""], [data-review-on=""], [data-review-sha256=""],

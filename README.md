@@ -1,20 +1,20 @@
 # LLM Contribution Disclosure
 
-Show readers which parts of a page a language model made. Put faint stripes behind those parts and a short credit beside them. Leave the original words clear.
+**[Try the density spectrum](https://xyrasinclair.github.io/llm-contribution-disclosure/#spectrum)** · [Starter HTML](template.html) · [CSS](llm-disclosure.css) · [JSON Schema](disclosure.schema.json) · [Test vectors](coverage-vectors.json) · [MIT](LICENSE)
 
-[Try it on three backgrounds](https://xyrasinclair.github.io/llm-contribution-disclosure/) · [Starter HTML](template.html) · [Stylesheet](llm-disclosure.css) · [MIT license](LICENSE)
+*Open draft 0.2.0. AI drafted this specification and built the examples. No human review recorded.*
 
-![Melville’s opening line on plain paper. An AI interpretation sits on fine diagonal stripes, with a small LLM disclosure badge and a one-line key below.](preview.png)
+Which words did a model write? How much of that draft did someone read or stand behind? Those are different questions. **Where the stripes appear** answers the first. **How close together they are** gives a visual cue to the second. A short credit states the facts in words.
 
-## Use it
+![A continuous band of diagonal lines, from dense to sparse. The simulation shows a reviewer reading 70 out of 100 paragraphs and endorsing 20 of them.](preview.png)
 
-Copy [llm-disclosure.css](llm-disclosure.css) and [template.html](template.html) into the same folder. Open `template.html` in a browser. Or add this to a page you already have:
+## Start with one passage
+
+Copy [llm-disclosure.css](llm-disclosure.css) and [template.html](template.html) into the same folder. The disclosure works without JavaScript, fonts, accounts or network requests. Only the interactive demo needs a script.
 
 ```html
-<!-- In the head -->
 <link rel="stylesheet" href="llm-disclosure.css">
 
-<!-- Where the words appear -->
 <blockquote data-origin="source">Call me Ishmael.</blockquote>
 <cite>Herman Melville, Moby-Dick, chapter 1 (1851)</cite>
 
@@ -23,50 +23,105 @@ Copy [llm-disclosure.css](llm-disclosure.css) and [template.html](template.html)
   <p>He tells us what to call him. He never quite says it’s his name.</p>
 </section>
 
-<!-- Once per page -->
 <footer data-llm-disclosure>
   <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">LLM disclosure</a>
-  <span>Stripes mark work by a language model. Wider gaps mean a person read or endorsed it.</span>
+  <span>Stripes mark work by a language model. Wider gaps mean more of it was read or endorsed.</span>
 </footer>
 ```
 
-The badge links here so a reader can look up the convention. You can link to a local explanation instead. The stylesheet makes no network requests. No JavaScript, fonts, build tools or account required.
-
 ## Protocol
 
-Draft 0.1.1. The publisher declares who did what. This is neither a detector nor an independent certification.
+This is a publisher’s declaration, not an AI detector, a truth score or a certification. The following rules define a contribution in any medium. HTML and JSON are two ways to carry it.
 
-**Mark the contribution.** Put `data-origin="ai"` on the smallest useful region the model made. One generated answer in a long interview means one striped answer. If a model built the interface around a collection of letters, credit the interface and leave the letters clear. If the model only suggested edits, say that in the credit. Don’t stripe a human passage just because a model saw it.
+1. **Identify the work.** A record applies to one bounded contribution in one edition. Mark the smallest useful region the model made. If AI built the interface and a person wrote the letters it shows, credit the interface and leave the letters clear. If AI only suggested edits, say so. Don’t mark the whole document as model-written.
+2. **Keep a visible credit with the work.** Name the contribution in the reader’s language. “AI built the page” cannot credit AI-written copy. A shared credit may cover a clearly identified group. Repeat it with an excerpt or export, with its own scope. A legend, icon, hover state or metadata alone does not count.
+3. **Keep originals clear.** Human writing, quotations, user input and source data stay outside the mark. Absence of a mark makes no claim about authorship. In HTML, use `data-origin="human"` or `data-origin="source"` on originals nested inside a marked region. Give them opaque paper.
+4. **Record an action, not an impression.** Default to *no human review recorded*. A read means a named person read the entire unit on this version. An endorsement means that person also explicitly stands behind that unit. Neither implies a fact-check. Model review, publication, time spent or a previous version cannot grant credit. Obtain permission to identify a reviewer.
 
-**Keep a visible credit.** Use `data-llm-credit` on real text naming the contribution, such as “AI summary” or “AI built the chart. The counts come from the survey.” If AI wrote the introduction, say so where it starts. “Interface built with AI” tells readers nothing about who wrote it. One credit can cover a clearly identified group. Repeat it on exports and excerpts. The footer explains the stripes. It doesn’t replace that credit.
+### Coverage
 
-**Keep originals separate.** Mark known human writing with `data-origin="human"` and quoted material or records with `data-origin="source"`. Place them beside the generated passage when possible. The CSS gives nested originals an opaque background. An unmarked passage makes no claim about authorship.
+For a group, choose the unit **before** counting: for example paragraphs, captions, claims or answers. Keep it consistent, non-overlapping and identifiable in the edition. Use one reviewer and one version per record. Count every model-made unit, including the ones the reviewer never opened. A partially read unit does not count as read. Never add different people’s counts or count repeat readings twice. If actions differ by passage, prefer local records. A group average cannot tell readers which particular sentence was read.
 
-**Keep review separate from origin.** The extent of the stripes shows which parts the model made. Spacing shows the review recorded for that version. Neither gives a percentage or a confidence score.
+| Field | Meaning |
+| --- | --- |
+| `unit` | Name of the counted unit, in the reader’s language. |
+| `total` (T) | Number of model-made units in scope. |
+| `read` (R) | Number read in full, **including** endorsed units. |
+| `endorsed` (E) | Number explicitly endorsed out of those read. |
 
-| Spacing | `data-review` | What the publisher can say |
-| --- | --- | --- |
-| 6px | omitted or `none` | No human review recorded. |
-| 12px | `read` | A named person read the whole marked passage. |
-| 24px | `endorsed` | A named person explicitly stands behind this version. |
+Counts are integers with `1 ≤ T ≤ 1,000,000,000` and `0 ≤ E ≤ R ≤ T`. Zero reads is a valid calculation but not a review claim. If you don’t know the denominator, don’t estimate it. Mark only the units for which you have records.
 
-### Recording a review
+### Continuous density
 
-Only record an act the person actually took on that version, with permission to name them. In the marked region, show the reviewer’s name and what they did. Include `data-review`, `data-review-by` (the name), `data-review-on` (`YYYY-MM-DD`) and `data-review-sha256` (the version fingerprint). No review is the default. Reading doesn’t imply endorsement, and neither implies fact-checking.
+Average **line frequencies**, not gaps. Across 24 CSS pixels measured perpendicular to the lines, an unreviewed unit contributes four lines, a read-only unit two and an endorsed unit one. This retains the original 6, 12 and 24px anchors. For any mixture:
 
-For a static page, prepare the final HTML with 64 zeroes in each fingerprint slot. Run `python3 review_digest.py page.html` and replace the zeroes with the result. Before publishing, run `python3 review_digest.py --check page.html`. It rejects incomplete or stale review records. It cannot verify the visible credit or whether a review took place.
+```text
+lines per 24 px = (4 × (T − R) + 2 × (R − E) + E) / T
+gap in CSS px   = 24 × T / (4 × T − 2 × R − E)
+```
 
-The [reference calculation](review_digest.py) uses UTF-8 with LF line endings and hashes the entire HTML with the 64 hex digits in each slot omitted. Changing even a navigation link invalidates every review on that page. For a feed, fingerprint each standalone entry, not a changing list.
+The scale is continuous in the two shares. Never snap a partial record to a preset. A fully endorsed AI draft still has stripes. Clear paper is not the last step of review.
 
-If the edition changes, drop its review until the person reviews the new edition. Recomputing the fingerprint cannot renew a review. CSS alone cannot check a fingerprint, identify a person or establish consent.
+| Example | Gap |
+| --- | ---: |
+| No review recorded | 6 px |
+| Read 3 of 7, endorsed 0 | 7.636364 px |
+| Read 7 of 10, endorsed 2 | 10 px |
+| Read 10 of 10, endorsed 0 | 12 px |
+| Read 10 of 10, endorsed 5 | 16 px |
+| Read 10 of 10, endorsed 10 | 24 px |
 
-### Styling and other formats
+**Never decode a review from the pattern.** Reading all four paragraphs without endorsement gives the same 12px spacing as reading three and endorsing two. Show the actual counts. The weights are a drawing convention, not a measurement of care or quality.
 
-- Lines follow the text color. They darken slightly on light paper and brighten on dark paper when a pointer hovers over the text. Their spacing stays the same. Set `--llm-strength: 5%` for a lighter, fixed mark. Set `--llm-paper` and `--llm-ink` together if a nested source needs different paper and text colors.
-- A `background` shorthand can erase the mark. Use `background-color`, or layer images with `background-image: var(--llm-hatch), linear-gradient(…)`.
-- To turn stripes off, set `data-llm-pattern="off"` on a container. In print, forced colors and increased contrast, a plain rule replaces the stripes. The credit stays in the HTML.
-- For Markdown, email and plain text, keep the words. For example: **AI summary. No human review recorded.** Translate the credits and key into the language of the page.
+### HTML binding
 
----
+`data-origin="ai"` marks the work. Put `data-llm-credit` on real text where the work begins. Include one small `data-llm-disclosure` key per page. It may link to your own explanation. Omitted `data-review` or `none` means no record. Draft 0.1’s `read` and `endorsed` still describe actions on the **entire** marked region. Only `coverage` carries a unit, counts and cached gap.
 
-**LLM disclosure:** AI drafted this protocol, wrote the code and built the examples. The opening line of *Moby-Dick* is [Herman Melville’s](https://www.gutenberg.org/ebooks/2701). No human review is claimed.
+The following is a **fictional test fixture**, intentionally invalid until a real review and an edition fingerprint exist:
+
+```html
+<section data-origin="ai" data-review="coverage"
+  data-review-unit="paragraphs" data-review-total="10"
+  data-review-read="7" data-review-endorsed="2"
+  data-review-by="Test fixture" data-review-on="2000-01-01"
+  data-review-sha256="0000000000000000000000000000000000000000000000000000000000000000"
+  style="--llm-review-gap: 10.000000px">
+  <small data-llm-credit>AI draft · Test fixture read 7 of 10 paragraphs and endorsed 2.</small>
+  <!-- The ten paragraphs belong here. -->
+</section>
+```
+
+Use plain ASCII decimal integers without signs or leading zeroes. Use a nonblank unit without surrounding spaces. For a review show the name, action and, for coverage, all three counts and the unit in the local credit. Record the person in `data-review-by`, a real nonfuture `YYYY-MM-DD` date in `data-review-on`, and a lowercase SHA-256 edition fingerprint. No duplicate fields.
+
+The inline `--llm-review-gap` is a **derived cache** so ordinary CSS can render fractional spacing without scripts or typed `attr()`. The portable HTML profile requires exactly one unsigned decimal `px` value within 0.000001px of the formula. Six decimal places suffice. Never hand-pick the gap. Where inline styles are prohibited, generate a stylesheet from the same record or use the text profile instead of claiming portable HTML conformance.
+
+```sh
+python3 review_digest.py --coverage 10 7 2     # 10.000000px; grants no review
+python3 review_digest.py page.html             # compute the edition fingerprint
+python3 review_digest.py --check page.html     # validate attributes before publishing
+```
+
+For static HTML, start with 64 zeroes in each fingerprint slot. Hash the exact UTF-8 source, normalizing CRLF and CR to LF and omitting the 64 hexadecimal digits inside each quoted `data-review-sha256` slot. Keep the quotes and all other text. [Reference algorithm](review_digest.py). Fill the slots only for actions that actually occurred on that edition. A change anywhere in this file invalidates its reviews. For dynamic content, bind each stable item at its source, not the changing feed around it.
+
+**Fail closed.** Reject invalid, conflicting or stale records before publishing. If the work must still appear, remove the review metadata and cached gap, keep its AI attribution and show *no human review recorded*. Never refresh a hash to renew a review. CSS cannot check counts, consent or fingerprints. The reference checker checks static attributes, not the truth or visibility of the credit. A digest identifies bytes; it does not authenticate a person.
+
+### JSON and other media
+
+Attach one [JSON record](disclosure.schema.json) to the item it describes. Omit `review` when none is recorded:
+
+```json
+{"version":"0.2","origin":"ai","credit":"AI summary · No human review recorded"}
+```
+
+For a reviewed item, add `review` with `act`, `by`, `on` and `sha256`. A `coverage` act also requires `unit`, `total`, `read` and `endorsed`. The field names correspond to the HTML `data-review-*` suffixes; `act` corresponds to `data-review`. Bind the hash to the exact immutable item bytes shared by producer and consumer, excluding the separate record. Do not hash a reserialized object. Use the static HTML rule for that profile. Recheck the binding after conversion. Never transmit a density as a substitute for the counts.
+
+Validate the schema, then check ordering, date and edition separately. [JavaScript reference](coverage.mjs): `recordGapPx(record, expectedSha256)` performs these additional checks. A consumer that cannot validate a version must not claim review. Preserve the attribution when another format cannot carry the pattern.
+
+In plain text, speech, email or a printed excerpt, give the credit and counts in words. No particular language, typeface, color, website, registry or vendor is required.
+
+### Rendering and conformance
+
+- Draw fine parallel lines at 135° using the surrounding text color. Use the unrounded gap in layout. Analog media can scale all distances proportionally. Change contrast for the paper, not to suggest more review. The CSS default is 6.5% ink, 8% on hover. `--llm-strength: 5%` fixes a lighter mark. A focus or hover state must never alter spacing.
+- Keep the credit readable with styles and scripts disabled. Use `data-llm-pattern="off"` to suppress texture. The stylesheet substitutes a plain rule in print, forced colors and increased contrast. Set `--llm-paper` and `--llm-ink` together for nested originals. A `background` shorthand can erase the hatch; use `background-color` or layer `var(--llm-hatch)` first.
+- [Shared test vectors](coverage-vectors.json) give expected gaps in CSS pixels. `null` means reject the input. Run `python3 -m unittest` and `node --test test_coverage.mjs` from the project root. Both implementations run locally without packages or a network connection.
+- Report implementation differences [on GitHub](https://github.com/XyraSinclair/llm-contribution-disclosure/issues) with a minimal, nonprivate example and the expected and observed result. A change to the meaning of a count or the density function needs a new protocol version and new vectors. Existing declarations keep their original meaning.

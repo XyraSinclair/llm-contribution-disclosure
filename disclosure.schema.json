@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://xyrasinclair.github.io/llm-contribution-disclosure/disclosure.schema.json",
+  "title": "LLM Contribution Disclosure 0.2 · One AI contribution",
+  "description": "Attach this record to one exact item. Check the edition fingerprint, date, consent and count ordering separately. Gap length is derived, never transmitted as a claim.",
+  "type": "object",
+  "required": ["version", "origin", "credit"],
+  "additionalProperties": false,
+  "properties": {
+    "version": { "const": "0.2" },
+    "origin": { "const": "ai" },
+    "credit": { "type": "string", "pattern": "\\S" },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["act", "by", "on", "sha256"],
+      "properties": {
+        "act": { "enum": ["read", "endorsed", "coverage"] },
+        "by": { "type": "string", "pattern": "\\S" },
+        "on": { "type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$", "not": { "pattern": "^0{64}$" } },
+        "unit": { "type": "string", "pattern": "^\\S(?:[\\s\\S]*\\S)?$" },
+        "total": { "$ref": "#/$defs/count", "minimum": 1 },
+        "read": { "$ref": "#/$defs/count", "minimum": 1 },
+        "endorsed": { "$ref": "#/$defs/count" }
+      },
+      "if": { "properties": { "act": { "const": "coverage" } } },
+      "then": { "required": ["unit", "total", "read", "endorsed"] },
+      "else": { "properties": { "unit": false, "total": false, "read": false, "endorsed": false } }
+    }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0, "maximum": 1000000000 }
+  }
+}
