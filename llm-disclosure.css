@@ -1,11 +1,15 @@
-/*! LLM Contribution Disclosure 0.1.0 | MIT | https://github.com/XyraSinclair/llm-contribution-disclosure */
+/*! LLM Contribution Disclosure 0.1.1 | MIT | https://github.com/XyraSinclair/llm-contribution-disclosure */
 /* Mark only what the model made. The text credit is the record; the lines are a cue. */
 :where([data-origin="ai"]) {
   --llm-spacing: 6px;
-  --llm-line: color-mix(in srgb, currentColor var(--llm-strength, 6.5%), transparent);
+  --llm-line: color-mix(in srgb, currentColor var(--llm-strength, var(--llm-default-strength, 6.5%)), transparent);
   --llm-hatch: repeating-linear-gradient(135deg,
     transparent 0, var(--llm-line) .7px 1px, transparent 1.7px var(--llm-spacing));
   background-image: var(--llm-hatch);
+}
+/* A little more ink on precise pointers, never a change of review spacing. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  :where([data-origin="ai"]:hover) { --llm-default-strength: 8%; }
 }
 
 /* Missing fields never thin the lines. CSS cannot verify a review. */
@@ -23,39 +27,68 @@
   color: var(--llm-ink, CanvasText);
 }
 
-:where([data-llm-disclosure]) {
+:where(small[data-llm-credit]) {
+  display: block;
+  margin-block: .6em;
+  font: 500 .8125rem/1.5 system-ui, sans-serif;
+  text-transform: none;
+  letter-spacing: normal;
+}
+:where(small[data-llm-credit])::before {
+  content: "";
+  display: inline-block;
+  width: 1.25em;
+  height: .75em;
+  margin-inline-end: .5em;
+  background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px, transparent 3px 4px);
+}
+[data-llm-disclosure] {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: .45em .85em;
-  margin-block-start: 1.5rem;
+  align-items: center;
+  gap: 0 .85em;
+  flex-basis: 100%;
+  margin-block-start: 1rem;
   font: 400 .8125rem/1.5 system-ui, sans-serif;
+  text-transform: none;
+  text-wrap: pretty;
+  letter-spacing: normal;
   color: inherit;
   text-align: start;
   break-inside: avoid;
 }
-:where([data-llm-disclosure] > :first-child) {
+[data-llm-disclosure] > :first-child {
+  position: relative;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   gap: .5em;
-  padding: .12em .55em;
-  border: 1px solid;
-  border-color: color-mix(in srgb, currentColor 34%, transparent);
-  border-radius: .35em;
+  padding-inline: .65em;
   color: inherit;
   font-weight: 550;
   text-decoration: none;
 }
-:where([data-llm-disclosure] > :first-child)::before {
+[data-llm-disclosure] > :first-child::after {
+  content: "";
+  position: absolute;
+  inset: 8px 0;
+  border-radius: .45em;
+  border: 1px solid;
+  border-color: color-mix(in srgb, currentColor 26%, transparent);
+}
+[data-llm-disclosure] > :first-child::before {
   content: "";
   flex: none;
   width: 1.4em;
   height: .9em;
   background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px, transparent 3px 4px);
 }
-:where([data-llm-disclosure] > a:is(:hover, :focus-visible)) {
-  text-decoration: underline;
-  text-underline-offset: .16em;
+[data-llm-disclosure] > a:is(:hover, :focus-visible)::after {
+  background-color: color-mix(in srgb, currentColor 5%, transparent);
+}
+[data-llm-disclosure] > a:focus-visible { outline: 2px solid; outline-offset: 1px; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-llm-disclosure] > a::after { transition: background-color 140ms ease-out; }
 }
 :where([data-llm-disclosure] > :nth-child(2)) { flex: 1 1 25ch; }
 
@@ -68,7 +101,8 @@
     border-inline-start: 2px solid currentColor;
     padding-inline-start: .6em;
   }
-  :where([data-llm-disclosure] > :first-child)::before { display: none; }
+  [data-llm-disclosure] > :first-child::before, small[data-llm-credit]::before { display: none; }
+  [data-llm-disclosure] > :first-child::after { border-color: currentColor; }
 }
 
 /*! MIT License

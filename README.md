@@ -34,11 +34,11 @@ The badge links here so a reader can look up the convention. You can link to a l
 
 ## Protocol
 
-Draft 0.1.0. The publisher declares who did what. This is neither a detector nor an independent certification.
+Draft 0.1.1. The publisher declares who did what. This is neither a detector nor an independent certification.
 
 **Mark the contribution.** Put `data-origin="ai"` on the smallest useful region the model made. One generated answer in a long interview means one striped answer. If a model built the interface around a collection of letters, credit the interface and leave the letters clear. If the model only suggested edits, say that in the credit. Don’t stripe a human passage just because a model saw it.
 
-**Keep a visible credit.** Use `data-llm-credit` on real text naming the contribution, such as “AI summary” or “AI built the chart. The counts come from the survey.” One credit can cover a clearly identified group. Repeat it on exports and excerpts. The footer explains the stripes. It doesn’t replace that credit.
+**Keep a visible credit.** Use `data-llm-credit` on real text naming the contribution, such as “AI summary” or “AI built the chart. The counts come from the survey.” If AI wrote the introduction, say so where it starts. “Interface built with AI” tells readers nothing about who wrote it. One credit can cover a clearly identified group. Repeat it on exports and excerpts. The footer explains the stripes. It doesn’t replace that credit.
 
 **Keep originals separate.** Mark known human writing with `data-origin="human"` and quoted material or records with `data-origin="source"`. Place them beside the generated passage when possible. The CSS gives nested originals an opaque background. An unmarked passage makes no claim about authorship.
 
@@ -62,7 +62,7 @@ If the edition changes, drop its review until the person reviews the new edition
 
 ### Styling and other formats
 
-- Lines follow the text color. Set `--llm-strength: 5%` for a lighter mark. Set `--llm-paper` and `--llm-ink` together if a nested source needs different paper and text colors.
+- Lines follow the text color. They darken slightly on light paper and brighten on dark paper when a pointer hovers over the text. Their spacing stays the same. Set `--llm-strength: 5%` for a lighter, fixed mark. Set `--llm-paper` and `--llm-ink` together if a nested source needs different paper and text colors.
 - A `background` shorthand can erase the mark. Use `background-color`, or layer images with `background-image: var(--llm-hatch), linear-gradient(…)`.
 - To turn stripes off, set `data-llm-pattern="off"` on a container. In print, forced colors and increased contrast, a plain rule replaces the stripes. The credit stays in the HTML.
 - For Markdown, email and plain text, keep the words. For example: **AI summary. No human review recorded.** Translate the credits and key into the language of the page.
