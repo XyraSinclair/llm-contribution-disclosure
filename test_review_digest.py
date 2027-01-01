@@ -6,7 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 
-from review_digest import ReviewCheck, check_coverage_attrs, check_review_attrs, gap_px, review_digest
+from review_digest import ReviewCheck, check_coverage_attrs, check_review_attrs, gap_px, review_band, review_digest
 
 
 SLOT = "0" * 64
@@ -43,6 +43,19 @@ def fill_slots(html):
 
 
 class EditionTests(unittest.TestCase):
+    def test_optional_band_is_derived_from_counts_not_the_rounded_gap(self):
+        self.assertEqual(review_band(10, 7, 2), 8)
+        self.assertEqual(review_band(10, 10, 0), 10)
+        self.assertEqual(review_band(10**9, 1, 0), 1)
+        self.assertEqual(review_band(10**9, 10**9, 10**9 - 1), 14)
+        self.assertEqual({review_band(100, r, e) for r in range(101) for e in range(r + 1)}, set(range(16)))
+        for fields, band in ((COVERAGE, 8), ({"data-origin": "ai"}, 0)):
+            record = {**fields, "data-review-band": str(band)}
+            ReviewCheck(fill_slots(coverage_fixture(record)))
+            for invalid in ("15", "0" + str(band), "", "8.0"):
+                with self.assertRaisesRegex(ValueError, "band"):
+                    ReviewCheck(fill_slots(coverage_fixture({**record, "data-review-band": invalid})))
+
     def test_starter_and_demo_claim_no_review(self):
         for name in ("index.html", "template.html"):
             html = Path(__file__).with_name(name).read_text(encoding="utf-8")

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { gapPx, recordGapPx, summarizeReview } from './coverage.mjs';
+import { gapPx, recordGapPx, reviewBand, summarizeReview } from './coverage.mjs';
 
 const vectors = JSON.parse(readFileSync(new URL('coverage-vectors.json', import.meta.url)));
 
@@ -34,6 +34,29 @@ test('every additional act lowers line density; splitting the same units preserv
   const combined = 1 / gapPx(16, 11, 4);
   const weighted = (7 / gapPx(7, 3, 0) + 9 / gapPx(9, 8, 4)) / 16;
   assert(Math.abs(combined - weighted) < 1e-9);
+});
+
+test('16 bands describe the continuum without rounding its endpoints or quantizing gaps', () => {
+  const bands = new Set(), gaps = new Set();
+  for (let r = 0; r <= 100; r++) {
+    for (let e = 0; e <= r; e++) {
+      const band = reviewBand(100, r, e);
+      bands.add(band);
+      gaps.add(gapPx(100, r, e));
+      assert.equal(band === 0, r === 0);
+      assert.equal(band === 15, e === 100);
+      assert.equal(band, reviewBand(200, 2 * r, 2 * e));
+      if (r < 100) assert(band <= reviewBand(100, r + 1, e));
+      if (e < r) assert(band <= reviewBand(100, r, e + 1));
+    }
+  }
+  assert.equal(bands.size, 16);
+  assert.equal(gaps.size, 300);
+  assert.equal(reviewBand(10, 7, 2), 8);
+  assert.equal(reviewBand(1_000_000_000, 1, 0), 1);
+  assert.equal(reviewBand(1_000_000_000, 1_000_000_000, 999_999_999), 14);
+  assert.throws(() => reviewBand(0, 0, 0));
+  assert.throws(() => reviewBand(10, 0, 1));
 });
 
 test('the JSON binding requires a matching edition, valid day and ordered counts', () => {

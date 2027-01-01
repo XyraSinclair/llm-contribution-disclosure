@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>LLM Contribution Disclosure · Review density</title>
-  <meta name="description" content="Mark AI work with fine lines. Vary their density with recorded human review. Try the continuous scale and download the open HTML and CSS protocol.">
+  <meta name="description" content="Try 16 bands of human review. Mark the paragraphs you read or endorse in an AI draft, then download the result. Your text stays in this browser.">
   <link rel="stylesheet" href="llm-disclosure.css">
   <style>
     * { box-sizing: border-box; }
@@ -51,7 +51,26 @@
     input[type=range] { display: block; width: 100%; height: 2.5rem; cursor: ew-resize; border-radius: .4rem; }
     input[type=range]:focus-visible { outline-offset: -2px; }
     .result { display: flex; gap: .4rem 1.25rem; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 1.05rem; border: 1px solid var(--rule); border-radius: .32rem; margin: .7rem 0; font-size: .95rem; background-image: repeating-linear-gradient(135deg,transparent 0,color-mix(in srgb, currentColor 8%,transparent) .7px 1px,transparent 1.7px var(--sample-gap,10px)); }
-    #gap { white-space: nowrap; }
+    #gap { white-space: normal; }
+    #bands { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin-block: .65rem; }
+    button, select, #review input { font: inherit; color: inherit; max-width: 100%; }
+    button, select, #review input:not([type=file]) { padding: .5em .7em; background-color: var(--paper); border: 1px solid var(--rule); border-radius: .3rem; }
+    button, select, ::file-selector-button { cursor: pointer; }
+    button:hover, button[aria-current] { border-color: var(--accent); color: var(--accent); }
+    #bands button { padding: 0 0 .2rem; min-width: 0; overflow: hidden; font-size: .82rem; }
+    #bands button::before { content: ""; display: block; height: 2rem; margin-bottom: .1rem; background: repeating-linear-gradient(135deg, transparent 0, currentColor .7px 1px, transparent 1.7px var(--example-gap)); opacity: .45; }
+    #bands button[aria-current], #save-report { background-color: var(--accent); color: var(--paper); }
+    #bands button[aria-current]::before { opacity: 1; }
+    #review { margin-top: 1.6rem; scroll-margin: 1rem; }
+    #review .key, #review-work, #review-error:not(:empty) { margin-top: .75rem; }
+    #review label { display: grid; grid-template-columns: minmax(0, 1fr); gap: .3em; min-width: 0; max-width: 100%; font-size: .9rem; }
+    #review input { min-width: 0; box-sizing: border-box; }
+    #review .row { justify-content: flex-start; align-items: end; margin-top: 1rem; }
+    .review-unit { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .75rem 1.5rem; padding-block: 1.15rem; border-top: 1px solid var(--rule); }
+    .review-unit p { white-space: pre-wrap; overflow-wrap: anywhere; font: 1.15rem/1.5 Georgia, serif; }
+    .review-unit:has(option[value=read]:checked) p { --llm-spacing: 12px; }
+    .review-unit:has(option[value=endorsed]:checked) p { --llm-spacing: 24px; }
+    #review-error { color: light-dark(#922d0f, #ffb39e); overflow-wrap: anywhere; }
     .key { text-wrap: pretty; }
     .selector { margin: 2rem 0 .75rem; }
     fieldset { padding: 0; border: none; gap: .75em; }
@@ -64,9 +83,13 @@
     .end { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 1rem; }
     @media (max-width: 51rem) {
       header [data-llm-credit] { order: 1; flex-basis: 100%; }
+      #bands { grid-template-columns: repeat(8, 1fr); }
     }
     @media (max-width: 38rem) {
       .controls { grid-template-columns: 1fr; margin-top: .8rem; }
+      .review-unit { grid-template-columns: 1fr; }
+      #review .row { align-items: stretch; flex-direction: column; }
+      #bands { gap: 3px; }
       .scale { height: 3rem; }
       .note { padding: .7rem; }
       .result { padding: .7rem; }
@@ -74,20 +97,23 @@
     @media print, (forced-colors: active), (prefers-contrast: more) {
       .scale, .ticks { display: none; }
       .result { background-image: none; }
+      #bands button::before { display: none; }
+      #bands button { min-height: 2.75rem; }
+      #bands button[aria-current] { outline: 2px solid; outline-offset: -4px; }
     }
-    @media print { fieldset, .controls { display: none; } }
+    @media print { fieldset, .controls, #examples, #review { display: none; } }
   </style>
 </head>
 <body>
   <header>
-    <strong>Open protocol · Draft 0.2.0</strong>
+    <strong>Open protocol · Draft 0.2.1</strong>
     <span data-llm-credit>AI built this demo and wrote the commentary. No human review recorded.</span>
     <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">GitHub</a>
   </header>
   <main>
     <section class="intro" data-origin="ai">
       <h1>LLM Contribution Disclosure</h1>
-      <p>Stripe the parts AI made. Leave original words clear. The more of the draft a person reads or endorses, the farther apart the lines get.</p>
+      <p>Publishers use stripes to mark the parts AI made. The more of a draft someone reads or endorses, the farther apart the lines get. Unmarked text makes no claim about who wrote it. <a href="#review" id="review-link" hidden>Review your own draft</a></p>
     </section>
 
     <section class="plate" id="spectrum" aria-labelledby="scale-title">
@@ -113,6 +139,10 @@
         <span class="pointer" style="left:53.333333%"></span>
       </div>
       <div class="ticks" aria-hidden="true"><span>None recorded</span><span>All endorsed</span></div>
+      <div id="examples" hidden>
+        <div id="bands" role="group" aria-label="Example review bands"></div>
+        <p class="key" data-origin="ai">Choose a band to try one example. Band 0 means no review on record. Band 15 means one person read and endorsed every paragraph. Move a slider to see the spacing change within a band.</p>
+      </div>
       <div class="controls" hidden>
         <label>
           <span class="row">Read <strong id="read-value" aria-hidden="true">70</strong></span>
@@ -123,8 +153,31 @@
           <input type="range" id="endorsed" aria-label="Endorsed paragraphs" min="0" max="100" value="20">
         </label>
       </div>
-      <output class="result" for="read endorsed"><span id="counts">Read 70 of 100 paragraphs. Endorsed 20 of those 70.</span><span id="gap">10.00 px apart</span></output>
-      <p class="key" data-origin="ai">Endorsed paragraphs count as read. Spacing shows how much review was recorded, not whether the text is true. These example counts don’t apply to this page.</p>
+      <output class="result" for="read endorsed"><span id="counts">Read 70 of 100 paragraphs. Endorsed 20 of those 70.</span><span id="gap">Band 8/15 · 10.00 px apart</span></output>
+      <p class="key" data-origin="ai">Endorsing means standing behind what you read. Reading 80 paragraphs and endorsing none gives the same spacing as reading 70 and endorsing 20. Only the counts tell you which happened. The band describes review, not accuracy. These counts are examples, not a review of this page.</p>
+    </section>
+
+    <section class="plate" id="review" aria-labelledby="review-title" hidden>
+      <h2 id="review-title">Review an AI draft</h2>
+      <p class="key" data-origin="ai">Choose a plain text file written entirely by AI. Blank lines separate paragraphs. Your draft stays in this browser. Choosing a new file or reloading clears your selections.</p>
+      <div class="row">
+        <label>Draft (.txt, UTF-8, up to 5 MB and 5,000 paragraphs) <input type="file" id="draft-file" accept=".txt,text/plain"></label>
+      </div>
+      <div id="review-work" hidden>
+        <p class="key" data-origin="ai">Mark only paragraphs you read in full. Choose “Endorsed” for those you also stand behind. Unmarked paragraphs still count toward the total.</p>
+        <div id="paragraphs"></div>
+        <output class="result" id="review-summary"></output>
+        <div class="row">
+          <label>Your name for the credit <input id="reviewer" autocomplete="off"></label>
+          <label>Review date <input id="review-date" type="date"></label>
+        </div>
+        <p class="key" data-origin="ai">Leave both fields blank if you haven’t read any paragraphs. Both downloads include your text and any name you enter. Share the HTML for overall counts. Keep the JSON form with your original text file for a record of each choice. This page can’t reopen the form.</p>
+        <div class="row">
+          <button type="button" id="save-report">Download HTML report</button>
+          <button type="button" id="save-form">Download review form (JSON)</button>
+        </div>
+      </div>
+      <p id="review-error" role="alert"></p>
     </section>
 
     <figure>
@@ -157,5 +210,6 @@
     </nav>
   </main>
   <script type="module" src="spectrum.mjs"></script>
+  <script type="module" src="review.mjs"></script>
 </body>
 </html>

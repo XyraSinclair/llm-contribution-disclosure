@@ -1,16 +1,26 @@
 # LLM Contribution Disclosure
 
-**[Try the density spectrum](https://xyrasinclair.github.io/llm-contribution-disclosure/#spectrum)** · [Starter HTML](template.html) · [CSS](llm-disclosure.css) · [JSON Schema](disclosure.schema.json) · [Test vectors](coverage-vectors.json) · [MIT](LICENSE)
+**[Review a draft](https://xyrasinclair.github.io/llm-contribution-disclosure/#review)** · [Try the density spectrum](https://xyrasinclair.github.io/llm-contribution-disclosure/#spectrum) · [Starter HTML](template.html) · [CSS](llm-disclosure.css) · [JSON Schema](disclosure.schema.json) · [Test vectors](coverage-vectors.json) · [MIT](LICENSE)
 
-*Open draft 0.2.0. AI drafted this specification and built the examples. No human review recorded.*
+*Open draft 0.2.1. AI drafted this specification and built the examples. No human review recorded.*
 
-Which words did a model write? How much of that draft did someone read or stand behind? Those are different questions. **Where the stripes appear** answers the first. **How close together they are** gives a visual cue to the second. A short credit states the facts in words.
+Publishers use **stripes** to mark the parts they know AI made. The more of a draft someone reads or endorses, **the farther apart the stripes get**. A short credit gives the actual counts. The protocol doesn’t detect authorship, and unmarked text makes no claim about who wrote it.
 
 ![A continuous band of diagonal lines, from dense to sparse. The simulation shows a reviewer reading 70 out of 100 paragraphs and endorsing 20 of them.](preview.png)
 
+## Review a draft
+
+[Choose a `.txt` file written entirely by AI](https://xyrasinclair.github.io/llm-contribution-disclosure/#review) in your browser. The text stays on your device. Use UTF-8, up to 5 MB and 5,000 paragraphs. Blank lines separate paragraphs. For mixed authorship, use the passage markup below instead.
+
+Every paragraph starts with no review. Mark the ones you **read in full** and the ones you also **endorse**. Add your name and the review date only if you read at least one paragraph. Changing files or reloading clears your selections.
+
+Download **HTML** for readers or the **JSON review form** to keep each paragraph’s status. Both include your text. Neither publishes it. Keep the original `.txt` with the form: blank lines matter, and the form alone can’t reconstruct them. The form is a private editing record, not a [public disclosure record](#json-and-other-media). The browser doesn’t reopen saved forms. You don’t need to install anything to make either download.
+
+The [simulation](https://xyrasinclair.github.io/llm-contribution-disclosure/#spectrum) is separate. Choosing a band there never records a review.
+
 ## Start with one passage
 
-Copy [llm-disclosure.css](llm-disclosure.css) and [template.html](template.html) into the same folder. The disclosure works without JavaScript, fonts, accounts or network requests. Only the interactive demo needs a script.
+Copy [llm-disclosure.css](llm-disclosure.css) and [template.html](template.html) into the same folder. The disclosure works without JavaScript, fonts, accounts or network requests. The simulator and review form use JavaScript.
 
 ```html
 <link rel="stylesheet" href="llm-disclosure.css">
@@ -73,6 +83,18 @@ The scale is continuous in the two shares. Never snap a partial record to a pres
 
 **Never decode a review from the pattern.** Reading all four paragraphs without endorsement gives the same 12px spacing as reading three and endorsing two. Show the actual counts. The weights are a drawing convention, not a measurement of care or quality.
 
+### Sixteen review bands
+
+Use the band to compare densities at a glance, including when a screen or printer can’t show the stripes. **0** means no review recorded. **15** means every unit was endorsed. Split the range between those endpoints into 14 equal intervals of line frequency. For any other record:
+
+```text
+band = 1 + floor(14 × (2 × R + E) / (3 × T))
+```
+
+Reading 7 of 10 paragraphs and endorsing 2 puts the draft in band 8, with lines 10 px apart. Endorsing one more of those same paragraphs still gives band 8, but the lines move to 10.43 px apart. The band never determines the spacing. Reading everything without endorsing anything gives band 10.
+
+`data-review-band` is an optional decimal integer on the marked region, derived from exact counts. Omit it or recalculate it when a record changes. Never infer a review from the band. The 0.2 JSON record, counts and spacing formula are unchanged.
+
 ### HTML binding
 
 `data-origin="ai"` marks the work. Put `data-llm-credit` on real text where the work begins. Include one small `data-llm-disclosure` key per page. It may link to your own explanation. Omitted `data-review` or `none` means no record. Draft 0.1’s `read` and `endorsed` still describe actions on the **entire** marked region. Only `coverage` carries a unit, counts and cached gap.
@@ -101,7 +123,9 @@ python3 review_digest.py page.html             # compute the edition fingerprint
 python3 review_digest.py --check page.html     # validate attributes before publishing
 ```
 
-For static HTML, start with 64 zeroes in each fingerprint slot. Hash the exact UTF-8 source, normalizing CRLF and CR to LF and omitting the 64 hexadecimal digits inside each quoted `data-review-sha256` slot. Keep the quotes and all other text. [Reference algorithm](review_digest.py). Fill the slots only for actions that actually occurred on that edition. A change anywhere in this file invalidates its reviews. For dynamic content, bind each stable item at its source, not the changing feed around it.
+For static HTML, start with 64 zeroes in each fingerprint slot. Normalize CRLF and CR to LF. Before hashing the UTF-8 source, omit the 64 hexadecimal digits inside **every** quoted `data-review-sha256` slot. Match the raw source, including the zeroes in an embedded CSS selector, not just attributes in the DOM. Keep the quotes and all other text. See `SLOT` in the [reference algorithm](review_digest.py).
+
+Fill only the review attributes for actions that actually occurred on that edition. Leave the fallback selector unchanged. Editing the draft invalidates its reviews. For dynamic content, bind each stable item at its source, not the changing feed around it.
 
 **Fail closed.** Reject invalid, conflicting or stale records before publishing. If the work must still appear, remove the review metadata and cached gap, keep its AI attribution and show *no human review recorded*. Never refresh a hash to renew a review. CSS cannot check counts, consent or fingerprints. The reference checker checks static attributes, not the truth or visibility of the credit. A digest identifies bytes; it does not authenticate a person.
 
@@ -123,5 +147,5 @@ In plain text, speech, email or a printed excerpt, give the credit and counts in
 
 - Draw fine parallel lines at 135° using the surrounding text color. Use the unrounded gap in layout. Analog media can scale all distances proportionally. Change contrast for the paper, not to suggest more review. The CSS default is 6.5% ink, 8% on hover. `--llm-strength: 5%` fixes a lighter mark. A focus or hover state must never alter spacing.
 - Keep the credit readable with styles and scripts disabled. Use `data-llm-pattern="off"` to suppress texture. The stylesheet substitutes a plain rule in print, forced colors and increased contrast. Set `--llm-paper` and `--llm-ink` together for nested originals. A `background` shorthand can erase the hatch; use `background-color` or layer `var(--llm-hatch)` first.
-- [Shared test vectors](coverage-vectors.json) give expected gaps in CSS pixels. `null` means reject the input. Run `python3 -m unittest` and `node --test test_coverage.mjs` from the project root. Both implementations run locally without packages or a network connection.
+- [Shared test vectors](coverage-vectors.json) give expected gaps in CSS pixels. `null` means reject the input. Run `python3 -m unittest` and `node --test test_coverage.mjs test_review.mjs` from the project root. Both implementations run locally without packages or a network connection.
 - Report implementation differences [on GitHub](https://github.com/XyraSinclair/llm-contribution-disclosure/issues) with a minimal, nonprivate example and the expected and observed result. A change to the meaning of a count or the density function needs a new protocol version and new vectors. Existing declarations keep their original meaning.

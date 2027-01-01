@@ -34,6 +34,16 @@ def gap_px(total: int, read: int, endorsed: int) -> float:
     return 24 * total / (4 * total - 2 * read - endorsed)
 
 
+def review_band(total: int, read: int, endorsed: int) -> int:
+    """Optional ordinal readout. Only the original counts determine the gap."""
+    gap_px(total, read, endorsed)
+    if not read:
+        return 0
+    if endorsed == total:
+        return 15
+    return 1 + 14 * (2 * read + endorsed) // (3 * total)
+
+
 def parse_count(value: str) -> int:
     if not isinstance(value, str) or not re.fullmatch(r"0|[1-9][0-9]{0,9}", value):
         raise ValueError("use ASCII decimal counts without signs or leading zeroes")
@@ -106,6 +116,13 @@ def check_review_attrs(attrs, expected: str) -> str:
 
     check_coverage_attrs(fields)
     act = fields.get("data-review", "none")
+    if "data-review-band" in fields:
+        if act == "coverage":
+            band = review_band(*(parse_count(fields.get(key)) for key in COUNT_FIELDS))
+        else:
+            band = {"none": 0, "read": 10, "endorsed": 15}.get(act)
+        if fields.get("data-origin") != "ai" or band is None or fields["data-review-band"] != str(band):
+            raise ValueError("data-review-band does not match the recorded review")
     if act == "none":
         return act
     if fields.get("data-origin") != "ai" or act not in ("read", "endorsed", "coverage"):

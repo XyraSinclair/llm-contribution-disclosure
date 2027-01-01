@@ -1,4 +1,4 @@
-// LLM Contribution Disclosure 0.2.0 · MIT. No DOM, requests or persistence.
+// LLM Contribution Disclosure 0.2.1 · MIT. No DOM, requests or persistence.
 // A renderer consumes a verified record. This calculation cannot grant review.
 export function gapPx(total, read, endorsed) {
   if (![total, read, endorsed].every(Number.isInteger) || total < 1 || total > 1_000_000_000 ||
@@ -9,6 +9,15 @@ export function gapPx(total, read, endorsed) {
   const readOnly = read - endorsed;
   // Count lines per 24px before dividing so decimal ties render consistently.
   return 24 * total / (4 * unread + 2 * readOnly + endorsed);
+}
+
+// A reading aid, not a second way to specify the gap. Reserve the two
+// endpoints: even 999,999,999 endorsements out of a billion isn't all.
+export function reviewBand(total, read, endorsed) {
+  gapPx(total, read, endorsed); // validate the same count domain
+  if (!read) return 0;
+  if (endorsed === total) return 15;
+  return 1 + Math.floor(14 * (2 * read + endorsed) / (3 * total));
 }
 
 // One entry per unit of the same kind, reviewer and edition, in source order.
