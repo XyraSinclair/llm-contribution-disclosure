@@ -8,10 +8,11 @@
   <link rel="stylesheet" href="llm-disclosure.css">
   <!-- Optional page typography. The disclosure needs only the stylesheet above. -->
   <style>
-    body { max-width: 36rem; margin: 8vh auto; padding: 0 5%; font: 1.2rem/1.5 Georgia, serif; }
+    body { min-height: 84vh; display: flex; flex-direction: column; max-width: 36rem; margin: 8vh auto; padding: 0 5%; font: 1.2rem/1.5 Georgia, serif; }
+    main { margin-block: auto; }
     blockquote { margin: 0; font-size: 1.75em; }
     cite, small { font: .875rem/1.5 system-ui, sans-serif; }
-    section { padding: 1rem; margin-block: 1.5rem; }
+    section { margin-block: 1.5rem; }
     p { margin: .35rem 0 0; }
   </style>
 </head>
@@ -20,15 +21,24 @@
     <blockquote data-origin="source">Call me Ishmael.</blockquote>
     <cite>Herman Melville, Moby-Dick, chapter 1 (1851)</cite>
 
-    <section data-origin="ai">
-      <small data-llm-credit>AI interpretation · No human review recorded</small>
-      <p>He tells us what to call him. He never quite says it’s his name.</p>
+    <section>
+      <p data-origin="ai" data-llm-prose="draft">He tells us what to call him. He never quite says it’s his name. For three words we’re in the position of a stranger on the dock, deciding whether to take him at his word.</p>
     </section>
   </main>
 
   <footer data-llm-disclosure>
-    <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">LLM disclosure</a>
-    <span>Stripes mark work by a language model. Wider gaps mean more of it was read or endorsed.</span>
+    <details>
+      <summary aria-label="AI writing and review">AI</summary>
+      <div data-llm-panel>
+        <p data-llm-credit>AI wrote the commentary. No human review recorded.</p>
+        <dl>
+          <dt>Draft</dt><dd>No review on file</dd>
+          <dt>Read</dt><dd>Someone read it in full</dd>
+          <dt>Endorsed</dt><dd>They stand behind it</dd>
+        </dl>
+        <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">How the marks work</a>
+      </div>
+    </details>
   </footer>
 </body>
 </html>

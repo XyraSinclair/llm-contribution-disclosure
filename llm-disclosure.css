@@ -1,22 +1,36 @@
-/*! LLM Contribution Disclosure 0.2.0 | MIT | https://github.com/XyraSinclair/llm-contribution-disclosure */
+/*! LLM Contribution Disclosure 0.3 | MIT | https://github.com/XyraSinclair/llm-contribution-disclosure */
 /* Cache only. The review counts, not this length, are the interoperable record. */
 @property --llm-review-gap {
   syntax: "<length>";
   inherits: false;
   initial-value: 6px;
 }
-/* Mark only what the model made. The text credit is the record; the lines are a cue. */
+/* Origin is metadata. No paint, layout or typography on a bare declaration. */
 :where([data-origin="ai"]) {
+  --llm-quiet: 1;
+  --llm-hatch: none;
   --llm-review-gap: 6px;
   --llm-spacing: 6px;
-  --llm-line: color-mix(in srgb, currentColor var(--llm-strength, var(--llm-default-strength, 6.5%)), transparent);
-  --llm-hatch: repeating-linear-gradient(135deg,
-    transparent 0, var(--llm-line) .7px 1px, transparent 1.7px var(--llm-spacing));
-  background-image: var(--llm-hatch);
 }
-/* A little more ink on precise pointers, never a change of review spacing. */
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :where([data-origin="ai"]:hover) { --llm-default-strength: 8%; }
+/* Only substantial, explicitly selected prose gets a marginal pencil mark.
+   The ink follows editorial distance. Only a recorded human act changes spacing. */
+:where(:is(p, div, article, main, section, aside, li)[data-origin="ai"][data-llm-prose]:not(
+  [role="heading"], [role="button"], [role="link"], [contenteditable],
+  :is(header, nav, h1, h2, h3, h4, h5, h6, button, summary, label, a, [role="heading"], [role="button"]) *
+)) {
+  --llm-line: color-mix(in srgb, currentColor var(--llm-strength, 33%), transparent);
+  --llm-hatch: repeating-linear-gradient(135deg,
+    transparent 0, var(--llm-line) .7px 1.4px, transparent 2px var(--llm-spacing));
+  background-image: var(--llm-hatch);
+  background-size: 4px 100%;
+  background-position: left top;
+  background-repeat: no-repeat;
+  padding-inline-start: .85em;
+}
+:where([data-llm-prose]:dir(rtl)) { background-position: right top; }
+:where([data-llm-prose="grounded"]) { --llm-strength: 16%; }
+:where([data-llm-pattern="off"], [data-llm-pattern="off"] *, [data-grain="off"], [data-grain="off"] *) {
+  --llm-hatch: none;
 }
 
 /* The publisher validates the record before rendering. Omit any required
@@ -35,88 +49,201 @@
   [data-review-sha256="0000000000000000000000000000000000000000000000000000000000000000"]
 )) { --llm-spacing: 6px; }
 
-/* Siblings need no reset. An island inside a marked block needs opaque paper. */
-:where([data-origin="ai"] :is([data-origin="source"], [data-origin="human"])) {
-  background-color: var(--llm-paper, Canvas);
-  color: var(--llm-ink, CanvasText);
-}
-
-:where(small[data-llm-credit]) {
-  display: block;
-  margin-block: .6em;
-  font: 500 .8125rem/1.5 system-ui, sans-serif;
-  text-transform: none;
-  letter-spacing: normal;
-}
-:where(small[data-llm-credit])::before {
-  content: "";
-  display: inline-block;
-  width: 1.25em;
-  height: .75em;
-  margin-inline-end: .5em;
-  background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px, transparent 3px 4px);
-}
+/* The entire control is 44px high. Only the engraved disc and one word show. */
 [data-llm-disclosure] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 .85em;
-  flex-basis: 100%;
-  margin-block-start: 1rem;
-  font: 400 .8125rem/1.5 system-ui, sans-serif;
-  text-transform: none;
-  text-wrap: pretty;
-  letter-spacing: normal;
+  display: block;
+  margin-block: .5rem 0;
+  margin-inline-start: auto;
+  inline-size: fit-content;
+  max-inline-size: 100%;
   color: inherit;
   text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: normal;
   break-inside: avoid;
+  -webkit-font-smoothing: antialiased;
 }
-[data-llm-disclosure] > :first-child {
+[data-llm-disclosure] > details {
   position: relative;
-  min-height: 40px;
-  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  anchor-scope: --llm-mark;
+}
+[data-llm-disclosure] > details > summary {
+  anchor-name: --llm-mark;
+  position: relative;
+  cursor: pointer;
+  display: flex;
   align-items: center;
-  gap: .5em;
-  padding-inline: .65em;
+  justify-content: flex-start;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 0 3px;
+  gap: 6px;
   color: inherit;
-  font-weight: 550;
-  text-decoration: none;
+  opacity: .72;
+  border-radius: 6px;
+  font: 600 11px/1 ui-monospace, monospace;
+  letter-spacing: .045em;
+  list-style: none;
+  user-select: none;
 }
-[data-llm-disclosure] > :first-child::after {
-  content: "";
-  position: absolute;
-  inset: 8px 0;
-  border-radius: .45em;
-  border: 1px solid;
-  border-color: color-mix(in srgb, currentColor 26%, transparent);
-}
-[data-llm-disclosure] > :first-child::before {
+[data-llm-disclosure] summary::-webkit-details-marker { display: none; }
+[data-llm-disclosure] > details > summary::before {
   content: "";
   flex: none;
-  width: 1.4em;
-  height: .9em;
-  background: repeating-linear-gradient(135deg, transparent 0 2px, currentColor 2px 3px, transparent 3px 4px);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(127deg, transparent 0, currentColor .55px 2.1px, transparent 2.7px 3.4px);
+  mask-image: radial-gradient(circle at 14px 4px, transparent 0 5px, #000 5.5px);
 }
-[data-llm-disclosure] > a:is(:hover, :focus-visible)::after {
-  background-color: color-mix(in srgb, currentColor 5%, transparent);
+[data-llm-disclosure] > details > summary::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 12px;
+  top: calc(50% - 10px);
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 63% 36%, 100% 50%, 63% 64%, 50% 100%, 37% 64%, 0 50%, 37% 36%);
 }
-[data-llm-disclosure] > a:focus-visible { outline: 2px solid; outline-offset: 1px; }
+[data-llm-disclosure] > details:is(:hover, :focus-within, [open]) > summary { opacity: 1; }
+[data-llm-disclosure] > details:is(:hover, :focus-within, [open]) > summary::after {
+  color: #1cbb92;
+  transform: rotate(90deg) scale(1.15);
+}
+[data-llm-disclosure] > details > summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+[data-llm-disclosure] [data-llm-panel] {
+  box-sizing: border-box;
+  position: absolute;
+  inset: auto 0 100% auto;
+  z-index: 100;
+  width: min(19rem, 90vw);
+  max-height: 78vh;
+  overflow: auto;
+  padding: 16px 18px;
+  border: 1px solid #ffffff20;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 100% 0, #254842 0, transparent 70%), #142321;
+  box-shadow: 0 1px 3px #001d1830, 0 12px 36px #001d1826;
+  color: #f3f8f5;
+  font: 400 13px/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  text-align: start;
+  color-scheme: dark;
+}
+/* Flip on short pages. Without anchor positioning the menu opens upwards. */
+@supports (position-area: top span-left) and (anchor-scope: --llm-mark) {
+  [data-llm-disclosure] [data-llm-panel] {
+    position: fixed;
+    inset: auto;
+    position-anchor: --llm-mark;
+    position-area: top span-left;
+    place-self: end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+[data-llm-disclosure] [data-llm-panel] > p {
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  padding: 0;
+  text-indent: 0;
+}
+[data-llm-disclosure] [data-llm-panel] > dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  column-gap: 12px;
+  row-gap: 6px;
+  align-items: baseline;
+  margin: 13px 0 9px;
+  padding: 12px 0 0;
+  border-top: 1px solid #ffffff29;
+}
+[data-llm-disclosure] [data-llm-panel] dt {
+  color: #a1e5cc;
+  font: 550 12px/1.4 ui-monospace, monospace;
+  margin: 0;
+}
+[data-llm-disclosure] [data-llm-panel] dt::before {
+  content: "";
+  display: inline-block;
+  width: 15px;
+  height: 10px;
+  margin-inline-end: 7px;
+  background: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px var(--pitch, 2.5px));
+}
+[data-llm-disclosure] dt:nth-of-type(2) { --pitch: 5px; }
+[data-llm-disclosure] dt:nth-of-type(3) { --pitch: 10px; }
+[data-llm-disclosure] [data-llm-panel] dd,
+[data-llm-disclosure] [data-llm-panel] > a {
+  color: #ccdbd5;
+  font: 400 12px/1.45 system-ui, sans-serif;
+  margin: 0;
+}
+[data-llm-disclosure] [data-llm-panel] > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  margin-block-end: -9px;
+  text-decoration: underline;
+  text-decoration-color: #ffffff60;
+  text-underline-offset: 3px;
+}
+[data-llm-disclosure] [data-llm-panel] > a:hover { color: white; }
+/* Hover previews; activation pins it. Touch and older browsers use native details. */
+@media screen and (hover: hover) and (pointer: fine) {
+  /* Allow the pointer to cross the diagonal gap from the word to a link. */
+  [data-llm-disclosure] > details:not([open])::details-content {
+    transition: content-visibility 0s 240ms allow-discrete;
+  }
+  [data-llm-disclosure] > details:hover:not(:has(> summary:focus))::details-content {
+    content-visibility: visible;
+    transition-delay: 0s;
+  }
+  [data-llm-disclosure] > details:has(> summary:focus)::details-content {
+    transition: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
-  [data-llm-disclosure] > a::after { transition: background-color 140ms ease-out; }
-}
-:where([data-llm-disclosure] > :nth-child(2)) { flex: 1 1 25ch; }
-
-:where([data-llm-pattern="off"] [data-origin="ai"], [data-origin="ai"][data-llm-pattern="off"]) {
-  --llm-hatch: none;
+  [data-llm-disclosure] > details > summary {
+    transition: opacity 140ms ease-out, transform 120ms ease-out;
+  }
+  [data-llm-disclosure] > details > summary::after {
+    transition: transform 320ms cubic-bezier(.2,.8,.2,1), color 150ms ease-out;
+  }
+  [data-llm-disclosure] > details > summary:active { transform: scale(.96); }
 }
 @media print, (forced-colors: active), (prefers-contrast: more) {
-  :where([data-origin="ai"]) {
-    --llm-hatch: none;
-    border-inline-start: 2px solid currentColor;
-    padding-inline-start: .6em;
+  :where([data-origin="ai"][data-llm-prose]) { --llm-hatch: none; }
+  [data-llm-disclosure] > details > summary { opacity: 1; }
+  [data-llm-disclosure] [data-llm-panel] { border: 1px solid currentColor; box-shadow: none; }
+}
+@media print {
+  [data-llm-disclosure] { inline-size: auto; margin: 1rem 0; }
+  [data-llm-disclosure] > details::details-content { content-visibility: visible; }
+  [data-llm-disclosure] > details > summary,
+  [data-llm-disclosure] [data-llm-panel] > :not([data-llm-credit]) { display: none; }
+  [data-llm-disclosure] [data-llm-panel] {
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font-size: 9pt;
   }
-  [data-llm-disclosure] > :first-child::before, small[data-llm-credit]::before { display: none; }
-  [data-llm-disclosure] > :first-child::after { border-color: currentColor; }
 }
 
 /*! MIT License

@@ -3,12 +3,37 @@ import { File } from 'node:buffer';
 import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { openDraft } from './review.mjs';
+import { embedHTML, openDraft } from './review.mjs';
 
 globalThis.crypto ??= webcrypto;
 const css = readFileSync(new URL('llm-disclosure.css', import.meta.url), 'utf8');
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 const load = text => openDraft(new File([text], 'draft.txt'));
+
+test('the standalone snippet carries the starter control, not a draft or a script', () => {
+  const starter = readFileSync(new URL('template.html', import.meta.url), 'utf8');
+  const footer = starter.match(/<footer data-llm-disclosure>[\s\S]*?<\/footer>/)[0];
+  const snippet = embedHTML(css);
+  assert.equal(snippet, `<style>\n${css}</style>\n${footer}\n`);
+  assert.doesNotMatch(snippet, /<script|<link|<img|Ishmael/i);
+  assert.throws(() => embedHTML(`${css}</style><script>`));
+  assert.throws(() => embedHTML('@import "remote";' + css));
+  for (const page of [starter, readFileSync(new URL('index.html', import.meta.url), 'utf8')]) {
+    assert.equal(page.match(/<footer data-llm-disclosure>/g).length, 1);
+    assert.doesNotMatch(page.split('<body>')[1].split('<footer')[0], /data-llm-credit/);
+    assert.match(page, /<summary aria-label="AI writing and review">AI<\/summary>\s*<div data-llm-panel>\s*<p data-llm-credit>/);
+  }
+});
+
+test('the report reserves marginal ink for substantial drafts, not a name or URL', async () => {
+  for (const [sample, marked] of [['Scry', false], ['ab '.repeat(23), false], ['ab '.repeat(24), true],
+    ['語'.repeat(120), true], ['https://example.org/' + 'x'.repeat(120), false]]) {
+    const draft = await load(sample);
+    const body = (await draft.review(['none'], '', '').report(css)).split('<body>')[1];
+    assert.equal(body.includes('data-llm-prose="draft"'), marked);
+    assert.doesNotMatch(body.split('</main>')[0], /data-llm-credit|No human review recorded/);
+  }
+});
 
 test('the form binds the whole normalized draft; the report binds the escaped HTML edition', async () => {
   const first = `Café <script>\nLiteral data-review-sha256="${'a'.repeat(64)}"`;
@@ -27,6 +52,9 @@ test('the form binds the whole normalized draft; the report binds the escaped HT
   assert.match(html, /style="--llm-review-gap: 10\.285714px"/);
   assert.match(html, /Test &amp; &quot;&lt;\/header&gt;&lt;script&gt;&quot; read 2 of 3 paragraphs and endorsed 1/);
   assert.match(html, /<footer data-llm-disclosure>/);
+  assert.match(html, /<main id="report"/);
+  assert.match(html, /<div data-llm-panel>\s*<p data-llm-credit data-llm-for="report">/);
+  assert.doesNotMatch(html.split('<body>')[1].split('</main>')[0], /data-llm-credit|Review band/);
   const edition = html.replaceAll(/data-review-sha256="[a-f0-9]{64}"/g, 'data-review-sha256=""');
   assert(html.includes(`data-review-sha256="${sha256(edition)}"`));
 });

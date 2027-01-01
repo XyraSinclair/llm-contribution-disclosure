@@ -5,6 +5,15 @@ const normalize = text => text.replace(/\r\n?/g, '\n');
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
   .replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
 
+// A convenience for plain text, not an authorship test. Count only up to the cutoff.
+function substantial(text) {
+  text = text.replace(/(?:(?:\b[a-z][\w+.-]*:)?\/\/|\b(?:www\.|mailto:|tel:|data:|javascript:))\S+/gi, '');
+  if (text.trim().split(/\s+/u, 24).length >= 24) return true;
+  let width = 0;
+  for (const c of text) if (/\S/u.test(c) && ++width === 120) return true;
+  return false;
+}
+
 async function sha256(text) {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
@@ -77,10 +86,39 @@ export async function openDraft(file) {
   };
 }
 
-async function reportHTML(text, { total, read, endorsed, gap, band, unit }, reviewer, date, css) {
+function embeddedStyle(css) {
   if (!css.includes('--llm-hatch') || /<\/style|@import|url\s*\(/i.test(css)) {
-    throw new ReviewError('The disclosure stylesheet can’t be embedded. Download the review JSON instead.');
+    throw new ReviewError('The disclosure stylesheet can’t be embedded. Use the separate CSS file instead.');
   }
+  return `<style>\n${normalize(css)}</style>`;
+}
+
+function footer(detail) {
+  const credit = detail
+    ? `<p data-llm-credit data-llm-for="report">AI-written report · ${detail}</p>`
+    : '<p data-llm-credit>AI wrote the commentary. No human review recorded.</p>';
+  return `<footer data-llm-disclosure>
+    <details>
+      <summary aria-label="AI writing and review">AI</summary>
+      <div data-llm-panel>
+        ${credit}
+        <dl>
+          <dt>Draft</dt><dd>No review on file</dd>
+          <dt>Read</dt><dd>Someone read it in full</dd>
+          <dt>Endorsed</dt><dd>They stand behind it</dd>
+        </dl>
+        <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">How the marks work</a>
+      </div>
+    </details>
+  </footer>`;
+}
+
+export function embedHTML(css) {
+  return `${embeddedStyle(css)}\n${footer()}\n`;
+}
+
+async function reportHTML(text, { total, read, endorsed, gap, band, unit }, reviewer, date, css) {
+  const style = embeddedStyle(css);
   const by = escape(reviewer);
   const detail = read ? `${by} read ${read} of ${total} ${unit} and endorsed ${endorsed}` :
     `No human review recorded · 0 of ${total} ${unit} read, 0 endorsed`;
@@ -88,17 +126,14 @@ async function reportHTML(text, { total, read, endorsed, gap, band, unit }, revi
     ` data-review-read="${read}" data-review-endorsed="${endorsed}" style="--llm-review-gap: ${gap.toFixed(6)}px"` +
     ` data-review-by="${by}" data-review-on="${date}"` : '';
   const body = escape(text);
+  const prose = substantial(text) ? ' data-llm-prose="draft"' : '';
   const render = hash => `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI-written report</title><style>
-${normalize(css)}body { margin: 0 auto; padding: 2rem 5%; max-width: 68ch; color-scheme: light dark; color: CanvasText; background-color: Canvas; font: 1.2rem/1.55 Georgia,serif; }
-main { padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere }
-header { font: 0.9rem/1.6 system-ui; margin-bottom: 1.5rem }
-</style><body><main data-origin="ai" data-review-band="${band}"${record}${read ? ` data-review-sha256="${hash}"` : ''}><header data-llm-credit>AI-written report · ${detail} · Review band ${band}/15</header>${body}</main>
-<footer data-llm-disclosure>
-    <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">LLM disclosure</a>
-    <span>Stripes mark work by a language model. Wider gaps mean more of it was read or endorsed.</span>
-  </footer>
+<title>AI-written report</title>${style}<style>
+body { margin: 0 auto; padding: 2rem 5%; max-width: 68ch; color-scheme: light dark; color: CanvasText; background-color: Canvas; font: 1.2rem/1.55 Georgia,serif; }
+main { white-space: pre-wrap; overflow-wrap: anywhere }
+</style><body><main id="report" data-origin="ai" data-review-band="${band}"${record}${read ? ` data-review-sha256="${hash}"` : ''}${prose}>${body}</main>
+${footer(`${detail} · Review band ${band}/15`)}
 </body></html>
 `;
   // review_digest.py omits quoted slots everywhere, including CSS selectors.
@@ -111,7 +146,7 @@ async function stylesheet() {
   const response = await fetch(new URL('./llm-disclosure.css', import.meta.url), {
     mode: 'same-origin', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'force-cache',
   });
-  if (!response.ok) throw new ReviewError('Couldn’t load llm-disclosure.css. Try again or download the review JSON.');
+  if (!response.ok) throw new ReviewError('Couldn’t load llm-disclosure.css. Try again or use the separate files.');
   return response.text();
 }
 
@@ -128,9 +163,6 @@ function editor() {
   const section = get('review'), work = get('review-work'), file = get('draft-file');
   const list = get('paragraphs'), result = get('review-summary'), error = get('review-error');
   const reviewer = get('reviewer'), date = get('review-date');
-  const credit = document.createElement('small');
-  credit.dataset.llmCredit = '';
-  list.before(credit);
   let revision = 0, draft, states;
 
   function changed() {
@@ -139,7 +171,6 @@ function editor() {
   }
   function update() {
     const { total, read, endorsed, gap, band, unit } = counts(states);
-    credit.textContent = read ? 'AI-written draft · Review in progress' : 'AI-written draft · No human review recorded';
     reviewer.required = date.required = read > 0;
     result.style.setProperty('--sample-gap', `${gap}px`);
     result.textContent = `${read} of ${total} ${unit} read · ${endorsed} endorsed · Band ${band}/15 · ${gap.toFixed(2)} px apart`;
@@ -149,6 +180,7 @@ function editor() {
     const label = document.createElement('label'), choice = document.createElement('select');
     row.className = 'review-unit';
     p.dataset.origin = 'ai';
+    if (substantial(text)) p.dataset.llmProse = 'draft';
     p.textContent = text;
     choice.autocomplete = 'off';
     choice.append(new Option('No review', 'none'), new Option('Read in full', 'read'), new Option('Endorsed', 'endorsed'));
@@ -200,6 +232,17 @@ function editor() {
   }
   get('save-report').onclick = () => save(true);
   get('save-form').onclick = () => save(false);
+  const embed = get('save-embed');
+  embed.hidden = false;
+  embed.onclick = async () => {
+    const failure = get('embed-error');
+    failure.textContent = '';
+    try {
+      download('llm-disclosure.html', 'text/html;charset=utf-8', embedHTML(await stylesheet()));
+    } catch {
+      failure.textContent = 'Couldn’t create the snippet. Use the starter HTML and CSS files instead.';
+    }
+  };
   file.value = reviewer.value = date.value = '';
   if (!globalThis.crypto?.subtle) {
     file.disabled = true;

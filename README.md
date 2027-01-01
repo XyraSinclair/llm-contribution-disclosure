@@ -2,11 +2,11 @@
 
 **[Review a draft](https://xyrasinclair.github.io/llm-contribution-disclosure/#review)** · [Try the density spectrum](https://xyrasinclair.github.io/llm-contribution-disclosure/#spectrum) · [Starter HTML](template.html) · [CSS](llm-disclosure.css) · [JSON Schema](disclosure.schema.json) · [Test vectors](coverage-vectors.json) · [MIT](LICENSE)
 
-*Open draft 0.2.1. AI drafted this specification and built the examples. No human review recorded.*
+Put **AI** in the bottom corner of a page. Tap it to see which passages a model wrote, how much someone read and what they stand behind. The credit lives there, not in the middle of the paragraph.
 
-Publishers use **stripes** to mark the parts they know AI made. The more of a draft someone reads or endorses, **the farther apart the stripes get**. A short credit gives the actual counts. The protocol doesn’t detect authorship, and unmarked text makes no claim about who wrote it.
+This is an open HTML and CSS pattern. No accounts, scripts, fonts or external assets required. The optional review editor and simulator use JavaScript.
 
-![A continuous band of diagonal lines, from dense to sparse. The simulation shows a reviewer reading 70 out of 100 paragraphs and endorsing 20 of them.](preview.png)
+![The small AI mark at rest and expanded to show what AI wrote and the three review states.](preview.png)
 
 ## Review a draft
 
@@ -20,32 +20,51 @@ The [simulation](https://xyrasinclair.github.io/llm-contribution-disclosure/#spe
 
 ## Start with one passage
 
-Copy [llm-disclosure.css](llm-disclosure.css) and [template.html](template.html) into the same folder. The disclosure works without JavaScript, fonts, accounts or network requests. The simulator and review form use JavaScript.
+Choose **Download snippet** on the [demo page](https://xyrasinclair.github.io/llm-contribution-disclosure/) for one file with the CSS and footer. Or copy [llm-disclosure.css](llm-disclosure.css) and [template.html](template.html) into the same folder. For an existing site, load the styles once and put the footer at the end. Change `data-llm-credit` to describe this page. A minimal version:
 
 ```html
 <link rel="stylesheet" href="llm-disclosure.css">
 
-<blockquote data-origin="source">Call me Ishmael.</blockquote>
-<cite>Herman Melville, Moby-Dick, chapter 1 (1851)</cite>
-
-<section data-origin="ai">
-  <small data-llm-credit>AI interpretation · No human review recorded</small>
-  <p>He tells us what to call him. He never quite says it’s his name.</p>
-</section>
+<p data-origin="ai" data-llm-prose="draft">…</p>
 
 <footer data-llm-disclosure>
-  <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">LLM disclosure</a>
-  <span>Stripes mark work by a language model. Wider gaps mean more of it was read or endorsed.</span>
+  <details>
+    <summary aria-label="AI writing and review">AI</summary>
+    <div data-llm-panel>
+      <p data-llm-credit>AI wrote the commentary. No human review recorded.</p>
+      <dl>
+        <dt>Draft</dt><dd>No review on file</dd>
+        <dt>Read</dt><dd>Someone read it in full</dd>
+        <dt>Endorsed</dt><dd>They stand behind it</dd>
+      </dl>
+    </div>
+  </details>
 </footer>
 ```
+
+The disc is CSS. With styles off, the word **AI** still opens the credit. Use Enter or Space on the focused mark, click or tap to toggle, or hover to preview in browsers with `::details-content`. In a footer you already have, use a `div` instead of nesting footers.
+
+### Which passages need ink?
+
+Leave names, headings, navigation, buttons and routine short copy alone. For substantial unfinished prose, put a four-pixel pencil mark in the margin. Keep it off the letters themselves. A short recommendation that could change someone’s decision may deserve a mark too.
+
+| The author’s note | Text on the page | Treatment |
+| --- | --- | --- |
+| “We may open Friday.” | “We may open Friday.” | Original. No AI mark. |
+| Same note | “Friday is a possible opening date.” | Faithful restatement. Use lighter ink: `data-llm-prose="grounded"`. |
+| Same note | “We open Friday.” | A new promise. Correct it. Until then, keep `data-llm-prose="draft"`. |
+
+Start at draft strength. In each editing pass, compare meaning against the author’s words and check claims against sources. Preserve uncertainty, conditions and scope. A close verbal match can hide a changed promise. Use lighter ink only where the comparison holds. Split a passage if the model added an inference, or keep the stronger cue. Revisit the comparison after edits. Keep private notes out of the page.
+
+**Ink and spacing answer different questions.** Lighter ink is the publisher’s judgment about how closely a passage follows its source. Wider gaps reflect recorded human review. A model can help with the first. It cannot give itself the second.
 
 ## Protocol
 
 This is a publisher’s declaration, not an AI detector, a truth score or a certification. The following rules define a contribution in any medium. HTML and JSON are two ways to carry it.
 
 1. **Identify the work.** A record applies to one bounded contribution in one edition. Mark the smallest useful region the model made. If AI built the interface and a person wrote the letters it shows, credit the interface and leave the letters clear. If AI only suggested edits, say so. Don’t mark the whole document as model-written.
-2. **Keep a visible credit with the work.** Name the contribution in the reader’s language. “AI built the page” cannot credit AI-written copy. A shared credit may cover a clearly identified group. Repeat it with an excerpt or export, with its own scope. A legend, icon, hover state or metadata alone does not count.
-3. **Keep originals clear.** Human writing, quotations, user input and source data stay outside the mark. Absence of a mark makes no claim about authorship. In HTML, use `data-origin="human"` or `data-origin="source"` on originals nested inside a marked region. Give them opaque paper.
+2. **Give the reader one way in.** The visible word **AI** opens the specific credit and review details. A shared panel may cover several clearly named contributions. “AI built the interface” does not credit the writing. A generic link to this protocol does not identify either. Include a scoped credit with anything exported separately.
+3. **Keep originals clear.** Human writing, quotations, user input and source data stay outside the mark. Absence of a mark makes no claim about authorship. In HTML, use `data-origin="human"` or `data-origin="source"` on originals where needed.
 4. **Record an action, not an impression.** Default to *no human review recorded*. A read means a named person read the entire unit on this version. An endorsement means that person also explicitly stands behind that unit. Neither implies a fact-check. Model review, publication, time spent or a previous version cannot grant credit. Obtain permission to identify a reviewer.
 
 ### Coverage
@@ -70,7 +89,7 @@ lines per 24 px = (4 × (T − R) + 2 × (R − E) + E) / T
 gap in CSS px   = 24 × T / (4 × T − 2 × R − E)
 ```
 
-The scale is continuous in the two shares. Never snap a partial record to a preset. A fully endorsed AI draft still has stripes. Clear paper is not the last step of review.
+The scale is continuous in the two shares. Never round a partial record up to a full one. Endorsing a draft does not change its origin.
 
 | Example | Gap |
 | --- | ---: |
@@ -97,23 +116,25 @@ Reading 7 of 10 paragraphs and endorsing 2 puts the draft in band 8, with lines 
 
 ### HTML binding
 
-`data-origin="ai"` marks the work. Put `data-llm-credit` on real text where the work begins. Include one small `data-llm-disclosure` key per page. It may link to your own explanation. Omitted `data-review` or `none` means no record. Draft 0.1’s `read` and `endorsed` still describe actions on the **entire** marked region. Only `coverage` carries a unit, counts and cached gap.
+`data-origin="ai"` records origin without painting anything. `data-llm-prose` opts a passage into the margin cue. Inside `data-llm-disclosure`, put the actual credit in `data-llm-credit`. For specific review records, set `data-llm-for` to the unique `id` of the corresponding passage. Keep separate credits in one panel. Omitted `data-review` or `none` means no record. Draft 0.1’s `read` and `endorsed` still describe actions on the **entire** marked region. Only `coverage` carries a unit, counts and cached gap.
 
 The following is a **fictional test fixture**, intentionally invalid until a real review and an edition fingerprint exist:
 
 ```html
-<section data-origin="ai" data-review="coverage"
+<section id="report" data-origin="ai" data-llm-prose="draft" data-review="coverage"
   data-review-unit="paragraphs" data-review-total="10"
   data-review-read="7" data-review-endorsed="2"
   data-review-by="Test fixture" data-review-on="2000-01-01"
   data-review-sha256="0000000000000000000000000000000000000000000000000000000000000000"
   style="--llm-review-gap: 10.000000px">
-  <small data-llm-credit>AI draft · Test fixture read 7 of 10 paragraphs and endorsed 2.</small>
   <!-- The ten paragraphs belong here. -->
 </section>
+
+<!-- Inside the footer panel: -->
+<p data-llm-credit data-llm-for="report">AI draft · Test fixture read 7 of 10 paragraphs and endorsed 2.</p>
 ```
 
-Use plain ASCII decimal integers without signs or leading zeroes. Use a nonblank unit without surrounding spaces. For a review show the name, action and, for coverage, all three counts and the unit in the local credit. Record the person in `data-review-by`, a real nonfuture `YYYY-MM-DD` date in `data-review-on`, and a lowercase SHA-256 edition fingerprint. No duplicate fields.
+Use plain ASCII decimal integers without signs or leading zeroes. Use a nonblank unit without surrounding spaces. For a review show the name, action and, for coverage, all three counts and the unit in the panel. Record the person in `data-review-by`, a real nonfuture `YYYY-MM-DD` date in `data-review-on`, and a lowercase SHA-256 edition fingerprint. No duplicate fields.
 
 The inline `--llm-review-gap` is a **derived cache** so ordinary CSS can render fractional spacing without scripts or typed `attr()`. The portable HTML profile requires exactly one unsigned decimal `px` value within 0.000001px of the formula. Six decimal places suffice. Never hand-pick the gap. Where inline styles are prohibited, generate a stylesheet from the same record or use the text profile instead of claiming portable HTML conformance.
 
@@ -145,7 +166,14 @@ In plain text, speech, email or a printed excerpt, give the credit and counts in
 
 ### Rendering and conformance
 
-- Draw fine parallel lines at 135° using the surrounding text color. Use the unrounded gap in layout. Analog media can scale all distances proportionally. Change contrast for the paper, not to suggest more review. The CSS default is 6.5% ink, 8% on hover. `--llm-strength: 5%` fixes a lighter mark. A focus or hover state must never alter spacing.
-- Keep the credit readable with styles and scripts disabled. Use `data-llm-pattern="off"` to suppress texture. The stylesheet substitutes a plain rule in print, forced colors and increased contrast. Set `--llm-paper` and `--llm-ink` together for nested originals. A `background` shorthand can erase the hatch; use `background-color` or layer `var(--llm-hatch)` first.
+- Use fine parallel lines at 135° in the margin. Keep the unrounded spacing on hover and focus. The plain-text report uses a margin for drafts of at least 24 words or 120 non-space characters. This is a layout default, not a definition of prose.
+- Keep the credit reachable with styles and scripts disabled. Use `data-llm-pattern="off"` to suppress texture. The stylesheet drops the pattern in print, forced colors and increased contrast. Check print preview: if the browser can’t expand a closed `details` in print, open it before printing.
 - [Shared test vectors](coverage-vectors.json) give expected gaps in CSS pixels. `null` means reject the input. Run `python3 -m unittest` and `node --test test_coverage.mjs test_review.mjs` from the project root. Both implementations run locally without packages or a network connection.
 - Report implementation differences [on GitHub](https://github.com/XyraSinclair/llm-contribution-disclosure/issues) with a minimal, nonprivate example and the expected and observed result. A change to the meaning of a count or the density function needs a new protocol version and new vectors. Existing declarations keep their original meaning.
+
+<details>
+<summary>AI</summary>
+
+Open draft 0.3. AI drafted this specification and built the examples. No human review recorded.
+
+</details>

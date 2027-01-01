@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>LLM Contribution Disclosure · Review density</title>
-  <meta name="description" content="Try 16 bands of human review. Mark the paragraphs you read or endorse in an AI draft, then download the result. Your text stays in this browser.">
+  <title>LLM Contribution Disclosure · A quiet mark for AI writing</title>
+  <meta name="description" content="Add one AI mark to a page. Open it to see what a model wrote and what someone read or endorsed. Try it on a draft without uploading it.">
   <link rel="stylesheet" href="llm-disclosure.css">
   <style>
     * { box-sizing: border-box; }
@@ -31,11 +31,10 @@
     header, nav, .row, fieldset, .ticks { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: baseline; justify-content: space-between; }
     header { border-bottom: 1px solid var(--rule); padding-block: 1.15rem; }
     header strong { color: var(--accent); font-weight: 600; }
-    header [data-llm-credit] { font-size: .8125rem; color: var(--quiet); }
     .intro { margin: clamp(1.6rem, 4vw, 2.65rem) 0 1.5rem; }
     .intro p { margin-top: .65rem; font-size: clamp(1rem, 2vw, 1.15rem); max-width: 60ch; text-wrap: pretty; }
     .plate { padding: clamp(1rem, 3.6vw, 2.1rem); background-color: var(--paper); border: 1px solid var(--rule); border-radius: .6rem; }
-    #spectrum { scroll-margin: 1rem; font-variant-numeric: tabular-nums; }
+    #spectrum { margin-top: 2.6rem; scroll-margin: 1rem; font-variant-numeric: tabular-nums; }
     .tag { font: 600 .75rem/1.4 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
     .scale { height: 4.4rem; position: relative; margin: 1.2rem 0 .55rem; border-block: 1px solid var(--rule); }
     .scale svg { width: 100%; height: 100%; display: block; }
@@ -50,7 +49,7 @@
     input { accent-color: var(--accent); margin: 0; }
     input[type=range] { display: block; width: 100%; height: 2.5rem; cursor: ew-resize; border-radius: .4rem; }
     input[type=range]:focus-visible { outline-offset: -2px; }
-    .result { display: flex; gap: .4rem 1.25rem; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 1.05rem; border: 1px solid var(--rule); border-radius: .32rem; margin: .7rem 0; font-size: .95rem; background-image: repeating-linear-gradient(135deg,transparent 0,color-mix(in srgb, currentColor 8%,transparent) .7px 1px,transparent 1.7px var(--sample-gap,10px)); }
+    .result { display: flex; gap: .4rem 1.25rem; justify-content: space-between; align-items: center; flex-wrap: wrap; padding: 1.05rem; border: 1px solid var(--rule); border-radius: .32rem; margin: .7rem 0; font-size: .95rem; background: repeating-linear-gradient(135deg,transparent 0,currentColor .7px 1px,transparent 1.7px var(--sample-gap,10px)) left center / 4px 100% no-repeat; }
     #gap { white-space: normal; }
     #bands { display: grid; grid-template-columns: repeat(16, 1fr); gap: 4px; margin-block: .65rem; }
     button, select, #review input { font: inherit; color: inherit; max-width: 100%; }
@@ -72,17 +71,21 @@
     .review-unit:has(option[value=endorsed]:checked) p { --llm-spacing: 24px; }
     #review-error { color: light-dark(#922d0f, #ffb39e); overflow-wrap: anywhere; }
     .key { text-wrap: pretty; }
-    .selector { margin: 2rem 0 .75rem; }
+    .selector { margin: 1.5rem 0 .75rem; }
     fieldset { padding: 0; border: none; gap: .75em; }
     fieldset label { display: inline-flex; align-items: center; gap: .35rem; padding-block: .35rem; }
     figure:has(#cream:checked) .page { background-color: #fff1cf; color: #483419; --quiet: #604d28; }
     figure:has(#night:checked) .page { background-color: #15283d; color: #e3f1ff; --quiet: #cddbe8; }
     blockquote { font-size: clamp(2rem, 4vw, 2.6rem); margin-bottom: .35rem; }
-    .note { padding: 1rem 1.15rem; margin-top: 1.45rem; }
-    .note p { font-size: clamp(1.2rem, 3vw, 1.55rem); line-height: 1.35; letter-spacing: -.018em; }
+    .page { padding-bottom: .65rem; }
+    .note { margin-top: 1.45rem; max-width: 41rem; }
+    .note p { font-size: clamp(1.2rem, 3.2vw, 1.55rem); line-height: 1.35; letter-spacing: -.018em; }
+    .page [data-llm-disclosure] { margin-top: 1.75rem; }
+    .adopt { margin-block: .8rem; justify-content: flex-start; }
+    #save-embed { font-weight: 550; color: var(--accent); min-height: 44px; }
+    #embed-error { font-size: .9rem; }
     .end { border-top: 1px solid var(--rule); margin-top: 2rem; padding-top: 1rem; }
     @media (max-width: 51rem) {
-      header [data-llm-credit] { order: 1; flex-basis: 100%; }
       #bands { grid-template-columns: repeat(8, 1fr); }
     }
     @media (max-width: 38rem) {
@@ -91,7 +94,6 @@
       #review .row { align-items: stretch; flex-direction: column; }
       #bands { gap: 3px; }
       .scale { height: 3rem; }
-      .note { padding: .7rem; }
       .result { padding: .7rem; }
     }
     @media print, (forced-colors: active), (prefers-contrast: more) {
@@ -106,24 +108,62 @@
 </head>
 <body>
   <header>
-    <strong>Open protocol · Draft 0.2.1</strong>
-    <span data-llm-credit>AI built this demo and wrote the commentary. No human review recorded.</span>
+    <strong>Open protocol · Draft 0.3</strong>
     <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">GitHub</a>
   </header>
   <main>
-    <section class="intro" data-origin="ai">
+    <section class="intro">
       <h1>LLM Contribution Disclosure</h1>
-      <p>Publishers use stripes to mark the parts AI made. The more of a draft someone reads or endorses, the farther apart the lines get. Unmarked text makes no claim about who wrote it. <a href="#review" id="review-link" hidden>Review your own draft</a></p>
+      <p data-origin="ai">One small mark tells readers what AI wrote and how much a person read or endorsed. Hover over <strong>AI</strong> in the corner of the example, or tap it.</p>
     </section>
+    <figure>
+      <div class="row selector">
+        <h2>Melville and a reader on the dock</h2>
+        <fieldset aria-label="Example background">
+          <label><input name="paper" type="radio" checked> System</label>
+          <label><input name="paper" type="radio" id="cream"> Cream</label>
+          <label><input name="paper" type="radio" id="night"> Night</label>
+        </fieldset>
+      </div>
+      <div class="plate page">
+        <blockquote data-origin="source">Call me Ishmael.</blockquote>
+        <cite>Herman Melville, <a href="https://www.gutenberg.org/ebooks/2701">Moby-Dick</a>, chapter 1 (1851)</cite>
+        <div class="note">
+          <p data-origin="ai" data-llm-prose="draft">He tells us what to call him. He never quite says it’s his name. For three words we’re in the position of a stranger on the dock, deciding whether to take him at his word.</p>
+        </div>
+        <footer data-llm-disclosure>
+          <details>
+            <summary aria-label="AI writing and review">AI</summary>
+            <div data-llm-panel>
+              <p data-llm-credit>AI wrote the commentary and instructions and built this demo. No human review recorded.</p>
+              <dl>
+                <dt>Draft</dt><dd>No review on file</dd>
+                <dt>Read</dt><dd>Someone read it in full</dd>
+                <dt>Endorsed</dt><dd>They stand behind it</dd>
+              </dl>
+              <a href="#spectrum">How the marks work</a>
+            </div>
+          </details>
+        </footer>
+      </div>
+    </figure>
+    <nav class="adopt" aria-label="Try the protocol">
+      <button type="button" hidden id="save-embed">Download snippet</button>
+      <a href="template.html">Starter HTML</a>
+      <a href="llm-disclosure.css" download>Download CSS</a>
+      <a href="#review" id="review-link" hidden>Review your own draft</a>
+    </nav>
+    <p id="embed-error" role="alert"></p>
+    <p class="key" data-origin="ai">The snippet includes the footer and CSS. Paste it once at the end of your page. Edit the credit inside <code>data-llm-credit</code>. Put <code>data-origin="ai"</code> on passages AI wrote. For a draft margin like the one above, add <code>data-llm-prose="draft"</code> to the paragraph. Leave names, headings, buttons and quotations clear. <a href="https://github.com/XyraSinclair/llm-contribution-disclosure#coverage">How to record a human review</a></p>
 
     <section class="plate" id="spectrum" aria-labelledby="scale-title">
       <div class="row">
-        <h2 id="scale-title">Review density</h2>
+        <h2 id="scale-title">How much did a person review?</h2>
         <span class="tag">Simulation · 100 paragraphs</span>
       </div>
       <div class="scale" aria-hidden="true">
         <svg viewBox="0 0 840 70" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-          <path id="ramp" d="M-70.0 70l70 -70M-61.5 70l70 -70M-53.0 70l70 -70M-44.5 70l70 -70M-36.1 70l70 -70M-27.6 70l70 -70
+          <path id="ramp" d="M-70.0 70l70 -70M-61.5 70l70 -70M-53.0 70l70 -70M-44.5 70l70 -70M-36.1 70l70 -70
             M-19.0 70l70 -70M-10.4 70l70 -70M-1.7 70l70 -70M7.0 70l70 -70M15.8 70l70 -70M24.7 70l70 -70
             M33.7 70l70 -70M42.7 70l70 -70M51.8 70l70 -70M61.0 70l70 -70M70.3 70l70 -70M79.7 70l70 -70
             M89.1 70l70 -70M98.7 70l70 -70M108.3 70l70 -70M118.0 70l70 -70M127.9 70l70 -70M137.8 70l70 -70
@@ -154,7 +194,7 @@
         </label>
       </div>
       <output class="result" for="read endorsed"><span id="counts">Read 70 of 100 paragraphs. Endorsed 20 of those 70.</span><span id="gap">Band 8/15 · 10.00 px apart</span></output>
-      <p class="key" data-origin="ai">Endorsing means standing behind what you read. Reading 80 paragraphs and endorsing none gives the same spacing as reading 70 and endorsing 20. Only the counts tell you which happened. The band describes review, not accuracy. These counts are examples, not a review of this page.</p>
+      <p class="key" data-origin="ai">Wider gaps mean more recorded human review. Endorsing means standing behind what you read. Reading 80 paragraphs and endorsing none gives the same spacing as reading 70 and endorsing 20. The counts tell you which happened. A mark for the whole draft can’t tell you whether anyone read a particular paragraph. Neither reading nor endorsement is a fact-check. These are examples, not reviews of this page.</p>
     </section>
 
     <section class="plate" id="review" aria-labelledby="review-title" hidden>
@@ -180,31 +220,7 @@
       <p id="review-error" role="alert"></p>
     </section>
 
-    <figure>
-      <div class="row selector" data-origin="ai">
-        <h2>Melville’s words and an AI reading</h2>
-        <fieldset aria-label="Example background">
-          <label><input name="paper" type="radio" checked> System</label>
-          <label><input name="paper" type="radio" id="cream"> Cream</label>
-          <label><input name="paper" type="radio" id="night"> Night</label>
-        </fieldset>
-      </div>
-      <div class="plate page">
-        <blockquote data-origin="source">Call me Ishmael.</blockquote>
-        <cite>Herman Melville, <a href="https://www.gutenberg.org/ebooks/2701">Moby-Dick</a>, chapter 1 (1851)</cite>
-        <section class="note" data-origin="ai">
-          <small data-llm-credit>AI interpretation · No human review recorded</small>
-          <p>He tells us what to call him. He never quite says it’s his name.</p>
-        </section>
-        <footer data-llm-disclosure>
-          <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">LLM disclosure</a>
-          <span>Stripes mark work by a language model. Wider gaps mean more of it was read or endorsed.</span>
-        </footer>
-      </div>
-    </figure>
-    <nav class="end" aria-label="Adopt the protocol">
-      <a href="llm-disclosure.css" download>Download CSS</a>
-      <a href="template.html">Starter HTML</a>
+    <nav class="end" aria-label="Protocol reference">
       <a href="coverage-vectors.json">Test vectors</a>
       <a href="https://github.com/XyraSinclair/llm-contribution-disclosure#protocol">Read the protocol</a>
     </nav>
