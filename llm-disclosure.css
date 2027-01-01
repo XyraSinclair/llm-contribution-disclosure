@@ -150,6 +150,9 @@
     position-anchor: --llm-mark;
     position-area: top span-left;
     place-self: end;
+    /* Use the roomier side, then scroll inside the space the anchor leaves. */
+    position-try-order: most-height;
+    max-height: min(78dvh, calc(100% - 6px));
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }

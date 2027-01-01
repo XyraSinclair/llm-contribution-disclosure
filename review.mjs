@@ -103,7 +103,7 @@ function footer(detail) {
       <div data-llm-panel>
         ${credit}
         <dl>
-          <dt>Draft</dt><dd>No review on file</dd>
+          <dt>None</dt><dd>No review on file</dd>
           <dt>Read</dt><dd>Someone read it in full</dd>
           <dt>Endorsed</dt><dd>They stand behind it</dd>
         </dl>

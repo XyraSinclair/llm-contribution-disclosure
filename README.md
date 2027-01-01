@@ -33,7 +33,7 @@ Choose **Download snippet** on the [demo page](https://xyrasinclair.github.io/ll
     <div data-llm-panel>
       <p data-llm-credit>AI wrote the commentary. No human review recorded.</p>
       <dl>
-        <dt>Draft</dt><dd>No review on file</dd>
+        <dt>None</dt><dd>No review on file</dd>
         <dt>Read</dt><dd>Someone read it in full</dd>
         <dt>Endorsed</dt><dd>They stand behind it</dd>
       </dl>
