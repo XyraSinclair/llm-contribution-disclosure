@@ -81,7 +81,7 @@ export async function openDraft(file) {
       const summary = counts(states);
       validate(summary.read, reviewer, date);
       const form = { draft_sha256, reviewer, date, paragraphs: paragraphs.map((text, i) => ({ text, state: states[i] })) };
-      return { form, report: css => reportHTML(text, summary, reviewer, date, css) };
+      return { form, report: css => reportHTML(text, paragraphs, summary, reviewer, date, css) };
     },
   };
 }
@@ -101,12 +101,12 @@ function footer(detail) {
     <details>
       <summary aria-label="AI writing and review">AI</summary>
       <div data-llm-panel>
-        ${credit}
+        ${credit}${detail ? '' : `
         <dl>
           <dt>None</dt><dd>No review on file</dd>
           <dt>Read</dt><dd>Someone read it in full</dd>
           <dt>Endorsed</dt><dd>They stand behind it</dd>
-        </dl>
+        </dl>`}
         <a href="https://github.com/XyraSinclair/llm-contribution-disclosure">How the marks work</a>
       </div>
     </details>
@@ -117,7 +117,23 @@ export function embedHTML(css) {
   return `${embeddedStyle(css)}\n${footer()}\n`;
 }
 
-async function reportHTML(text, { total, read, endorsed, gap, band, unit }, reviewer, date, css) {
+// The HTML shares totals, not the reviewer's paragraph choices. Keep separators
+// verbatim and classify the original text before HTML escaping changes its length.
+function reportBody(text, paragraphs) {
+  if (paragraphs.length === 1) return escape(text);
+  const parts = [];
+  let cursor = 0;
+  for (const paragraph of paragraphs) {
+    const start = text.indexOf(paragraph, cursor);
+    parts.push(escape(text.slice(cursor, start)));
+    const value = escape(paragraph);
+    parts.push(substantial(paragraph) ? `<p data-llm-prose="draft">${value}</p>` : value);
+    cursor = start + paragraph.length;
+  }
+  return parts.join('') + escape(text.slice(cursor));
+}
+
+async function reportHTML(text, paragraphs, { total, read, endorsed, gap, band, unit }, reviewer, date, css) {
   const style = embeddedStyle(css);
   const by = escape(reviewer);
   const detail = read ? `${by} read ${read} of ${total} ${unit} and endorsed ${endorsed}` :
@@ -125,15 +141,17 @@ async function reportHTML(text, { total, read, endorsed, gap, band, unit }, revi
   const record = read ? ` data-review="coverage" data-review-unit="${unit}" data-review-total="${total}"` +
     ` data-review-read="${read}" data-review-endorsed="${endorsed}" style="--llm-review-gap: ${gap.toFixed(6)}px"` +
     ` data-review-by="${by}" data-review-on="${date}"` : '';
-  const body = escape(text);
-  const prose = substantial(text) ? ' data-llm-prose="draft"' : '';
+  const body = reportBody(text, paragraphs);
+  const prose = total === 1 && substantial(paragraphs[0]) ? ' data-llm-prose="draft"' : '';
+  const mixed = (read > 0 && read < total) || (endorsed > 0 && endorsed < total);
+  const note = mixed && body.includes('<p data-llm-prose') ? '. The marks don’t identify which paragraphs were reviewed.' : '';
   const render = hash => `<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI-written report</title>${style}<style>
 body { margin: 0 auto; padding: 2rem 5%; max-width: 68ch; color-scheme: light dark; color: CanvasText; background-color: Canvas; font: 1.2rem/1.55 Georgia,serif; }
 main { white-space: pre-wrap; overflow-wrap: anywhere }
 </style><body><main id="report" data-origin="ai" data-review-band="${band}"${record}${read ? ` data-review-sha256="${hash}"` : ''}${prose}>${body}</main>
-${footer(`${detail} · Review band ${band}/15`)}
+${footer(detail + note)}
 </body></html>
 `;
   // review_digest.py omits quoted slots everywhere, including CSS selectors.
@@ -144,7 +162,7 @@ ${footer(`${detail} · Review band ${band}/15`)}
 
 async function stylesheet() {
   const response = await fetch(new URL('./llm-disclosure.css', import.meta.url), {
-    mode: 'same-origin', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'force-cache',
+    mode: 'same-origin', redirect: 'error', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-cache',
   });
   if (!response.ok) throw new ReviewError('Couldn’t load llm-disclosure.css. Try again or use the separate files.');
   return response.text();

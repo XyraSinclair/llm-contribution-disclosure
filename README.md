@@ -2,7 +2,7 @@
 
 **[Review a draft](https://xyrasinclair.github.io/llm-contribution-disclosure/#review)** · [Try the density spectrum](https://xyrasinclair.github.io/llm-contribution-disclosure/#spectrum) · [Starter HTML](template.html) · [CSS](llm-disclosure.css) · [JSON Schema](disclosure.schema.json) · [Test vectors](coverage-vectors.json) · [MIT](LICENSE)
 
-Put **AI** in the bottom corner of a page. Tap it to see which passages a model wrote, how much someone read and what they stand behind. The credit lives there, not in the middle of the paragraph.
+Put **AI** in the bottom corner of a page. Tap it to see what a model wrote and how much a person read or endorsed. The credit lives there, not in the middle of the paragraph.
 
 This is an open HTML and CSS pattern. No accounts, scripts, fonts or external assets required. The optional review editor and simulator use JavaScript.
 
@@ -14,7 +14,7 @@ This is an open HTML and CSS pattern. No accounts, scripts, fonts or external as
 
 Every paragraph starts with no review. Mark the ones you **read in full** and the ones you also **endorse**. Add your name and the review date only if you read at least one paragraph. Changing files or reloading clears your selections.
 
-Download **HTML** for readers or the **JSON review form** to keep each paragraph’s status. Both include your text. Neither publishes it. Keep the original `.txt` with the form: blank lines matter, and the form alone can’t reconstruct them. The form is a private editing record, not a [public disclosure record](#json-and-other-media). The browser doesn’t reopen saved forms. You don’t need to install anything to make either download.
+Download **HTML** to share your draft and the overall counts. Readers can see how many paragraphs you endorsed, not which ones. The **JSON review form** is your private record of each choice, not a [public disclosure record](#json-and-other-media). Both files include your text. Neither download publishes it. Keep the original `.txt` with the form: blank lines matter, and the form alone can’t reconstruct them. The browser doesn’t reopen saved forms. You don’t need to install anything to make either download.
 
 The [simulation](https://xyrasinclair.github.io/llm-contribution-disclosure/#spectrum) is separate. Choosing a band there never records a review.
 
@@ -166,7 +166,7 @@ In plain text, speech, email or a printed excerpt, give the credit and counts in
 
 ### Rendering and conformance
 
-- Use fine parallel lines at 135° in the margin. Keep the unrounded spacing on hover and focus. The plain-text report uses a margin for drafts of at least 24 words or 120 non-space characters. This is a layout default, not a definition of prose.
+- Use fine parallel lines at 135° in the margin. Keep the unrounded spacing on hover and focus. The plain-text report applies the margin separately to paragraphs of at least 24 words or 120 non-space characters, excluding URLs. Separate a short title from the text with a blank line to keep its margin clear. The spacing reflects overall review counts, not which paragraphs someone read.
 - Keep the credit reachable with styles and scripts disabled. Use `data-llm-pattern="off"` to suppress texture. The stylesheet drops the pattern in print, forced colors and increased contrast. Check print preview: if the browser can’t expand a closed `details` in print, open it before printing.
 - [Shared test vectors](coverage-vectors.json) give expected gaps in CSS pixels. `null` means reject the input. Run `python3 -m unittest` and `node --test test_coverage.mjs test_review.mjs` from the project root. Both implementations run locally without packages or a network connection.
 - Report implementation differences [on GitHub](https://github.com/XyraSinclair/llm-contribution-disclosure/issues) with a minimal, nonprivate example and the expected and observed result. A change to the meaning of a count or the density function needs a new protocol version and new vectors. Existing declarations keep their original meaning.

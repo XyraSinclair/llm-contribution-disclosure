@@ -14,7 +14,10 @@
 }
 /* Only substantial, explicitly selected prose gets a marginal pencil mark.
    The ink follows editorial distance. Only a recorded human act changes spacing. */
-:where(:is(p, div, article, main, section, aside, li)[data-origin="ai"][data-llm-prose]:not(
+:where(:is(
+  :is(p, div, article, main, section, aside, li)[data-origin="ai"][data-llm-prose],
+  main#report[data-origin="ai"] > p[data-llm-prose]:not([data-origin])
+):not(
   [role="heading"], [role="button"], [role="link"], [contenteditable],
   :is(header, nav, h1, h2, h3, h4, h5, h6, button, summary, label, a, [role="heading"], [role="button"]) *
 )) {
@@ -26,6 +29,15 @@
   background-position: left top;
   background-repeat: no-repeat;
   padding-inline-start: .85em;
+}
+/* In a plain-text report only the prose receives ink. The group's spacing
+   inherits from main. Preserved blank lines already separate the paragraphs. */
+:where(main#report[data-origin="ai"] > p[data-llm-prose]:not([data-origin])) {
+  display: inline-block;
+  vertical-align: top;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
 }
 :where([data-llm-prose]:dir(rtl)) { background-position: right top; }
 :where([data-llm-prose="grounded"]) { --llm-strength: 16%; }
@@ -228,11 +240,12 @@
   [data-llm-disclosure] > details > summary:active { transform: scale(.96); }
 }
 @media print, (forced-colors: active), (prefers-contrast: more) {
-  :where([data-origin="ai"][data-llm-prose]) { --llm-hatch: none; }
+  :where([data-llm-prose]) { --llm-hatch: none; }
   [data-llm-disclosure] > details > summary { opacity: 1; }
   [data-llm-disclosure] [data-llm-panel] { border: 1px solid currentColor; box-shadow: none; }
 }
 @media print {
+  :where(main#report[data-origin="ai"] > p[data-llm-prose]:not([data-origin])) { display: inline; padding: 0; }
   [data-llm-disclosure] { inline-size: auto; margin: 1rem 0; }
   [data-llm-disclosure] > details::details-content { content-visibility: visible; }
   [data-llm-disclosure] > details > summary,

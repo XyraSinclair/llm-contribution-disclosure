@@ -35,6 +35,23 @@ test('the report reserves marginal ink for substantial drafts, not a name or URL
   }
 });
 
+test('report ink follows paragraphs, but private review choices stay in the form', async () => {
+  const passage = 'ab '.repeat(11) + '<b>\n& ' + 'ab '.repeat(11);
+  const draft = await load(`Scry\n \t\n${passage}\n\nTry again\n\n${passage}\n`);
+  const exportWith = states => draft.review(states, 'Example reviewer', '2024-02-29').report(css);
+  const html = await exportWith(['none', 'endorsed', 'none', 'read']);
+  assert.equal(html, await exportWith(['none', 'read', 'none', 'endorsed']));
+  const marked = `<p data-llm-prose="draft">${passage.replace('<b>', '&lt;b&gt;').replace('& ', '&amp; ')}</p>`;
+  assert.equal(html.match(/<main [^>]*>([\s\S]*?)<\/main>/)[1], `Scry\n \t\n${marked}\n\nTry again\n\n${marked}\n`);
+  assert.doesNotMatch(html, /<main [^>]*data-llm-prose/);
+  assert.match(html, /read 2 of 4 paragraphs and endorsed 1/);
+  assert.match(html, /The marks don’t identify which paragraphs were reviewed\./);
+  assert.doesNotMatch(html.split('<body>')[1], /<dl>|Review band/);
+  const menu = await load(Array(24).fill('Sources').join('\n\n'));
+  const report = await menu.review(menu.paragraphs.map(() => 'none'), '', '').report(css);
+  assert.doesNotMatch(report.split('<body>')[1], /data-llm-prose/);
+});
+
 test('the form binds the whole normalized draft; the report binds the escaped HTML edition', async () => {
   const first = `Café <script>\nLiteral data-review-sha256="${'a'.repeat(64)}"`;
   const text = `\n${first}\n \t\n  Second.\n\n  Second.\n`;
